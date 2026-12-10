@@ -224,7 +224,7 @@ One state machine runs per `(prodSubId, drfloorCrgId)`, i.e., per `CRGPreRegistr
 | `SHARED` | PR-a applied (sub in `sharingProfile`) | W6 PUT returned 200 and the read-back contains the ID | Zone map recorded (W7) → `PROPAGATION_WAIT` |
 | `PROPAGATION_WAIT` | Waiting for RBAC propagation | Entered with timestamp `propagationStart` | `now − propagationStart ≥ propagationWaitMinutes` (default 60) → `VERIFYING`. If no new UAMI assignment was created in this pass, the wait is skipped (`0`) |
 | `VERIFYING` | Running the verification suite W8 | Timer elapsed | All PR-a…PR-f pass. Then PR-g pass → `ACTIVE_STANDBY`, PR-g fail → `ACTIVE_STANDBY_DEGRADED`. Any PR-a…PR-f fail → `RETRY_BACKOFF` |
-| `RETRY_BACKOFF` | Transient failure | Azure 409/429/5xx, ETag mismatch, verify fail | Exponential backoff `min(baseBackoffSeconds·2^n, maxBackoffSeconds)` ± 20% jitter → re-enter the failed step. `n ≥ maxRetries` → `FAILED` |
+| `RETRY_BACKOFF` | Transient failure | Azure 409/429/5xx, ETag mismatch, verify fail | Bounded exponential backoff with full jitter, `random.uniform(0, min(maxBackoffSeconds, baseBackoffSeconds·2^n))` (normative formula in §7.5) → re-enter the failed step. `n ≥ maxRetries` → `FAILED` |
 | `FAILED` | Retries exhausted | — | Compensation (§8.2) runs. Record stays `FAILED` and raises Sev-2 `PREREG_FAILED`. T8/T10 can reset it to `PENDING` |
 | `ACTIVE_STANDBY` | Fully pre-registered; DR-ready | Verification passed | `DR_EVENT_ACTIVE` for the source region → `IN_USE`. Drift → `PENDING`. Deregister trigger → `DEREGISTER_REQUESTED` |
 | `ACTIVE_STANDBY_DEGRADED` | Shared and RBAC complete, but consumer quota headroom (PR-g) is short | — | PR-g passes on a later reconcile → `ACTIVE_STANDBY` |
