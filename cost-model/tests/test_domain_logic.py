@@ -86,6 +86,14 @@ def test_dr_reserved_sums_backed_home_regions() -> None:
     prod = {"eastus": 4, "centralus": 6, "eastus2": 9}
     assert dr_reserved(prod, "southcentralus") == 10
     assert dr_reserved(prod, "centralus") == 0
+    assert dr_reserved(prod, "southcentralus", 0.55) == 6  # ROUNDUP(10 * 0.55)
+
+
+def test_reserve_ignores_float_noise_like_excel_roundup() -> None:
+    # 100 * 1.1 == 110.00000000000001 in binary floating point; Excel ROUNDUP gives 110.
+    assert reserve(100, 1.1) == 110
+    assert reserve(50, 1.1) == 55
+    assert reserve(101, 1.1) == 112
     assert set(DR_BACKS) == set(IN_SCOPE_REGIONS)
 
 

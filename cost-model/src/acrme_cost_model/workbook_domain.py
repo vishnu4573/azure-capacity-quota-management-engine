@@ -26,7 +26,7 @@ from acrme_cost_model.catalogue import (
 )
 from acrme_cost_model.hierarchy import HierarchySubscription
 from acrme_cost_model.inventory import VM_COUNT
-from acrme_cost_model.sizing import PriceTable, SizingAssumptions, hourly_rate, reserve
+from acrme_cost_model.sizing import PriceTable, SizingAssumptions, dr_reserved, hourly_rate, reserve
 from acrme_cost_model.styles import (
     AL_CENTER,
     AL_LEFT,
@@ -131,7 +131,8 @@ def compute_domain_model(
     for reg in IN_SCOPE_REGIONS:
         for dom in ALL_DOMAINS:
             for sku in WAVE1_SKUS:
-                model.dr_res[(reg, dom, sku)] = sum(model.prod_res[(h, dom, sku)] for h in DR_BACKS[reg])
+                prod_by_region = {h: model.prod_res[(h, dom, sku)] for h in DR_BACKS[reg]}
+                model.dr_res[(reg, dom, sku)] = dr_reserved(prod_by_region, reg, a.drfloor_multiplier)
     return model
 
 

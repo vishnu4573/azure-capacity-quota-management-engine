@@ -42,15 +42,19 @@ class SizingAssumptions:
 
 
 def reserve(current: int, multiplier: float) -> int:
-    """Reserved slots for ``current`` VMs: ROUNDUP(current * multiplier, 0), zero stays zero."""
+    """Reserved slots for ``current`` VMs: ROUNDUP(current * multiplier, 0), zero stays zero.
+
+    The product is rounded to 9 decimals before ``ceil`` so binary floating-point noise
+    (e.g. ``100 * 1.1 == 110.00000000000001``) does not add a slot that Excel's ROUNDUP would not.
+    """
     if current < 0:
         raise ValueError("current VM count must be >= 0")
-    return math.ceil(current * multiplier) if current > 0 else 0
+    return math.ceil(round(current * multiplier, 9)) if current > 0 else 0
 
 
-def dr_reserved(prod_reserved_by_region: Mapping[str, int], failover_region: str) -> int:
-    """DR-floor slots in ``failover_region``: sum of Prod reserved in the home regions it backs."""
-    return sum(prod_reserved_by_region.get(home, 0) for home in DR_BACKS[failover_region])
+def dr_reserved(prod_reserved_by_region: Mapping[str, int], failover_region: str, multiplier: float = 1.0) -> int:
+    """DR-floor slots in ``failover_region``: ROUNDUP(sum of Prod reserved in the backed home regions * multiplier)."""
+    return reserve(sum(prod_reserved_by_region.get(home, 0) for home in DR_BACKS[failover_region]), multiplier)
 
 
 def hourly_rate(prices: PriceTable, sku: str, region: str) -> float:

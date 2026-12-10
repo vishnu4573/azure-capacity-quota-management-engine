@@ -24,7 +24,7 @@ from acrme_cost_model.catalogue import (
     attribution_geo,
 )
 from acrme_cost_model.inventory import VM_COUNT
-from acrme_cost_model.sizing import PriceTable, SizingAssumptions, add_count, hourly_rate, reserve
+from acrme_cost_model.sizing import PriceTable, SizingAssumptions, add_count, dr_reserved, hourly_rate, reserve
 from acrme_cost_model.styles import (
     AL_CENTER,
     AL_LEFT,
@@ -140,7 +140,8 @@ def compute_base_model(df_sub: pd.DataFrame, assumptions: SizingAssumptions) -> 
             model.nonprod_res[(reg, sku)] = reserve(model.nonprod_curr.get((reg, sku), 0), assumptions.nonprod_headroom)
     for reg in IN_SCOPE_REGIONS:
         for sku in WAVE1_SKUS:
-            model.dr_res[(reg, sku)] = sum(model.prod_res[(h, sku)] for h in DR_BACKS[reg])
+            prod_by_region = {h: model.prod_res[(h, sku)] for h in DR_BACKS[reg]}
+            model.dr_res[(reg, sku)] = dr_reserved(prod_by_region, reg, assumptions.drfloor_multiplier)
     return model
 
 
