@@ -11,3 +11,7 @@ site/
 .pytest_cache/
 .mypy_cache/
 .ruff_cache/
+
+# GAP-17 sandbox suite: per-run evidence (may contain kubeconfig until teardown) and the local config
+.sandbox-runs/
+deploy/sandbox/sandbox.toml

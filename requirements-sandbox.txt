@@ -1,0 +1,7 @@
+# GAP-17 sandbox suite (tools/gap17_sandbox) and the azure_live test tier. Bounded versions (Rule 11).
+-r requirements-dev.txt
+azure-identity>=1.27,<2
+azure-core>=1.41,<2
+azure-mgmt-core>=1.6,<2
+azure-mgmt-compute>=39,<40
+azure-mgmt-authorization>=4,<5

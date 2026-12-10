@@ -17,6 +17,8 @@ nav = [
     { "End-User Guide" = "docs/design/gap17-end-user-guide.md" },
     { "Maintainer's Guide" = "docs/design/gap17-maintainer-guide.md" },
     { "Kubernetes manifests" = "deploy/README.md" },
+    { "Sandbox suite: End-User Guide" = "docs/design/gap17-sandbox-end-user-guide.md" },
+    { "Sandbox suite: Maintainer's Guide" = "docs/design/gap17-sandbox-maintainer-guide.md" },
   ] },
   { "Cost model" = [
     { "Overview" = "cost-model/README.md" },
