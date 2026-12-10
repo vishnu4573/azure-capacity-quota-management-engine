@@ -1,0 +1,81 @@
+# Least-privilege roles that implement the design doc §6.1 RBAC table.
+# Nobody except the controller may write crgpreregistrations/status.
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: crgpreregistration-writer
+  namespace: acrme-system
+  labels: {app.kubernetes.io/part-of: acrme}
+rules:
+  # Vending pipeline, trigger controller and REST API backend: spec only, never status.
+  - apiGroups: [capacity.acrme.io]
+    resources: [crgpreregistrations]
+    verbs: [create, get, list, watch, patch, delete]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: crgpreregistration-controller
+  namespace: acrme-system
+  labels: {app.kubernetes.io/part-of: acrme}
+rules:
+  - apiGroups: [capacity.acrme.io]
+    resources: [crgpreregistrations]
+    verbs: [get, list, watch, patch]          # patch = finalizers / annotations only
+  - apiGroups: [capacity.acrme.io]
+    resources: [crgpreregistrations/status]
+    verbs: [update, patch]
+  - apiGroups: [kopf.dev]
+    resources: [kopfpeerings]
+    verbs: [get, list, watch, patch]
+  - apiGroups: ["", events.k8s.io]
+    resources: [events]
+    verbs: [create]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: crgpreregistration-viewer
+  namespace: acrme-system
+  labels: {app.kubernetes.io/part-of: acrme}
+rules:
+  - apiGroups: [capacity.acrme.io]
+    resources: [crgpreregistrations]
+    verbs: [get, list, watch]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: crgpreregistration-breakglass
+  namespace: acrme-system
+  labels: {app.kubernetes.io/part-of: acrme}
+rules:
+  # "all" on the spec resource; status stays controller-only (design §6.1).
+  - apiGroups: [capacity.acrme.io]
+    resources: [crgpreregistrations]
+    verbs: [create, get, list, watch, update, patch, delete, deletecollection]
+---
+# Cluster-scoped pieces: the singleton operator config and the CRD discovery kopf needs.
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRole
+metadata:
+  name: crgpreregistration-controller
+  labels: {app.kubernetes.io/part-of: acrme}
+rules:
+  - apiGroups: [capacity.acrme.io]
+    resources: [crgpreregistrationoperatorconfigs]
+    verbs: [get, list, watch]
+  - apiGroups: [apiextensions.k8s.io]
+    resources: [customresourcedefinitions]
+    verbs: [list, watch]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRole
+metadata:
+  name: crgpreregistration-operatorconfig-editor
+  labels: {app.kubernetes.io/part-of: acrme}
+rules:
+  # Bound to the Platform Engineering admin group per environment (Entra group object ID in the overlay).
+  - apiGroups: [capacity.acrme.io]
+    resources: [crgpreregistrationoperatorconfigs]
+    verbs: [get, list, watch, create, update, patch]
