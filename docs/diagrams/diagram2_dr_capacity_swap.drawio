@@ -1,0 +1,48 @@
+<mxGraphModel adaptiveColors="auto">
+  <root>
+    <mxCell id="0"/>
+    <mxCell id="1" parent="0"/>
+    <mxCell id="before" value="STEADY STATE — Before DR" style="swimlane;startSize=40;fillColor=#F2F4F7;strokeColor=#B8C0CC;fontStyle=1;fontSize=16;fontColor=#1B1F24;" vertex="1" parent="1">
+      <mxGeometry x="20" y="20" width="390" height="460" as="geometry"/>
+    </mxCell>
+    <mxCell id="drcrgB" value="&lt;b&gt;crg-na-wus3-drfloor-*&lt;/b&gt;&lt;br&gt;DR-floor CRG&lt;br&gt;&lt;small&gt;capacity reserved for DR use&lt;/small&gt;" style="rounded=1;arcSize=10;fillColor=#FFF6E0;strokeColor=#E8C36A;strokeWidth=2;fontSize=14;html=1;align=center;" vertex="1" parent="before">
+      <mxGeometry x="25" y="25" width="340" height="72" as="geometry"/>
+    </mxCell>
+    <mxCell id="cvalB" value="&lt;b&gt;CVAL Cluster&lt;/b&gt;&lt;br&gt;&lt;small&gt;steady-state occupant (sharingProfile member)&lt;/small&gt;" style="rounded=1;arcSize=10;fillColor=#FFF6E0;strokeColor=#E8C36A;strokeWidth=2;fontSize=14;html=1;align=center;" vertex="1" parent="before">
+      <mxGeometry x="25" y="137" width="340" height="72" as="geometry"/>
+    </mxCell>
+    <mxCell id="prodPreB" value="&lt;b&gt;Prod Subscription&lt;/b&gt;&lt;br&gt;&lt;small&gt;pre-registered → ACTIVE_STANDBY (GAP-17)&lt;/small&gt;&lt;br&gt;&lt;small&gt;no active load, RBAC already granted&lt;/small&gt;" style="rounded=1;arcSize=10;fillColor=#E7F6EC;strokeColor=#8BCB9F;strokeWidth=2;dashed=1;fontSize=14;html=1;align=center;" vertex="1" parent="before">
+      <mxGeometry x="25" y="249" width="340" height="84" as="geometry"/>
+    </mxCell>
+    <mxCell id="legB" value="Dashed border = standby, no active traffic" style="text;html=1;fontSize=11;fontColor=#6B7280;align=center;fontStyle=2;" vertex="1" parent="before">
+      <mxGeometry x="25" y="355" width="340" height="28" as="geometry"/>
+    </mxCell>
+    <mxCell id="e1" value="occupies" style="edgeStyle=orthogonalEdgeStyle;strokeColor=#E8C36A;strokeWidth=2;fontSize=12;labelBackgroundColor=default;defaultLabelBackgroundColor=page;labelPlacement=auto;" edge="1" source="cvalB" target="drcrgB" parent="before">
+      <mxGeometry relative="1" as="geometry"/>
+    </mxCell>
+    <mxCell id="e2" value="pre-registered (standby)" style="edgeStyle=orthogonalEdgeStyle;strokeColor=#8BCB9F;strokeWidth=2;dashed=1;fontSize=12;labelBackgroundColor=default;defaultLabelBackgroundColor=page;labelPlacement=auto;" edge="1" source="prodPreB" target="drcrgB" parent="before">
+      <mxGeometry relative="1" as="geometry"/>
+    </mxCell>
+    <mxCell id="transArrow" value="DR Declaration" style="edgeStyle=orthogonalEdgeStyle;strokeColor=#CC0000;strokeWidth=3;endArrow=block;endFill=1;fontStyle=1;fontSize=14;fontColor=#CC0000;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;labelBackgroundColor=default;defaultLabelBackgroundColor=page;labelPlacement=auto;" edge="1" source="before" target="after" parent="1">
+      <mxGeometry relative="1" as="geometry"/>
+    </mxCell>
+    <mxCell id="after" value="DR EVENT ACTIVE — After" style="swimlane;startSize=40;fillColor=#FDECEC;strokeColor=#EBA3A3;fontStyle=1;fontSize=16;fontColor=#1B1F24;" vertex="1" parent="1">
+      <mxGeometry x="530" y="20" width="390" height="460" as="geometry"/>
+    </mxCell>
+    <mxCell id="drcrgA" value="&lt;b&gt;crg-na-wus3-drfloor-*&lt;/b&gt;&lt;br&gt;DR-floor CRG&lt;br&gt;&lt;small&gt;now serving Prod DR workload&lt;/small&gt;" style="rounded=1;arcSize=10;fillColor=#FFF6E0;strokeColor=#E8C36A;strokeWidth=2;fontSize=14;html=1;align=center;" vertex="1" parent="after">
+      <mxGeometry x="25" y="25" width="340" height="72" as="geometry"/>
+    </mxCell>
+    <mxCell id="cvalA" value="&lt;b&gt;CVAL Cluster&lt;/b&gt;&lt;br&gt;&lt;small&gt;drained &amp;amp; deregistered (best-effort)&lt;/small&gt;" style="rounded=1;arcSize=10;fillColor=#F2F4F7;strokeColor=#B8C0CC;strokeWidth=2;fontSize=14;html=1;align=center;" vertex="1" parent="after">
+      <mxGeometry x="25" y="137" width="340" height="72" as="geometry"/>
+    </mxCell>
+    <mxCell id="prodA" value="&lt;b&gt;Prod DR Cluster&lt;/b&gt;&lt;br&gt;&lt;small&gt;associates immediately → IN_USE&lt;/small&gt;" style="rounded=1;arcSize=10;fillColor=#E7F6EC;strokeColor=#8BCB9F;strokeWidth=3;fontSize=14;html=1;align=center;" vertex="1" parent="after">
+      <mxGeometry x="25" y="249" width="340" height="72" as="geometry"/>
+    </mxCell>
+    <mxCell id="noteA" value="✓ RBAC already in place (GAP-17)&lt;br&gt;✓ No 60-min sharingProfile wait&lt;br&gt;✓ Zone map pre-validated" style="text;html=1;fillColor=#E7F6EC;strokeColor=#8BCB9F;rounded=1;fontSize=12;align=left;" vertex="1" parent="after">
+      <mxGeometry x="25" y="338" width="340" height="62" as="geometry"/>
+    </mxCell>
+    <mxCell id="e3" value="associates immediately" style="edgeStyle=orthogonalEdgeStyle;strokeColor=#8BCB9F;strokeWidth=3;fontSize=12;labelBackgroundColor=default;defaultLabelBackgroundColor=page;labelPlacement=auto;" edge="1" source="prodA" target="drcrgA" parent="after">
+      <mxGeometry relative="1" as="geometry"/>
+    </mxCell>
+  </root>
+</mxGraphModel>
