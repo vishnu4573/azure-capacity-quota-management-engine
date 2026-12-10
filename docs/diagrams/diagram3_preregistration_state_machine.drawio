@@ -1,0 +1,9 @@
+<mxGraphModel>
+  <root>
+    <mxCell id="0"/>
+    <mxCell id="1" parent="0"/>
+    <mxCell id="2" value="stateDiagram-v2&#xa;    [*] --&gt; PENDING : CPO.register()&#xa;    PENDING --&gt; RBAC_GRANTED : RBAC grants applied&#xa;    PENDING --&gt; BLOCKED : prerequisite failed&#xa;    RBAC_GRANTED --&gt; SHARED : sharingProfile PUT accepted&#xa;    SHARED --&gt; PROPAGATION_WAIT : 60-min ARM propagation&#xa;    PROPAGATION_WAIT --&gt; VERIFYING : wait complete&#xa;    VERIFYING --&gt; ACTIVE_STANDBY : all checks pass&#xa;    VERIFYING --&gt; RETRY_BACKOFF : ARG check failed&#xa;    RETRY_BACKOFF --&gt; VERIFYING : retry (exp. backoff)&#xa;    RETRY_BACKOFF --&gt; FAILED : max retries&#xa;    ACTIVE_STANDBY --&gt; ACTIVE_STANDBY_DEGRADED : capacity drift&#xa;    ACTIVE_STANDBY_DEGRADED --&gt; ACTIVE_STANDBY : drift resolved&#xa;    ACTIVE_STANDBY --&gt; IN_USE : DR event declared&#xa;    IN_USE --&gt; ACTIVE_STANDBY : failback complete&#xa;    ACTIVE_STANDBY --&gt; DEREGISTER_REQUESTED : deregistration&#xa;    IN_USE --&gt; DEREGISTER_REQUESTED : held until failback&#xa;    DEREGISTER_REQUESTED --&gt; DEREGISTERING : IN_USE cleared&#xa;    DEREGISTERING --&gt; DEREGISTERED : cleanup complete&#xa;    DEREGISTERED --&gt; [*]&#xa;    FAILED --&gt; [*]&#xa;    BLOCKED --&gt; [*]" style="shape=mxgraph.mermaid.mermaidDiagram;whiteSpace=wrap;" vertex="1" parent="1">
+      <mxGeometry x="0" y="0" width="900" height="700" as="geometry"/>
+    </mxCell>
+  </root>
+</mxGraphModel>

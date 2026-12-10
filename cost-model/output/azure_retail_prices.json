@@ -1,0 +1,718 @@
+{
+  "Standard_D8ads_v5": {
+    "eastus2": {
+      "retailPrice": 0.412,
+      "productName": "Virtual Machines Dadsv5 Series",
+      "skuName": "Standard_D8ads_v5",
+      "meterName": "D8ads v5",
+      "meterId": "02fc5360-6604-5881-9e4f-d4161d5db754",
+      "effectiveStartDate": "2021-11-01T00:00:00Z"
+    },
+    "eastus": {
+      "retailPrice": 0.412,
+      "productName": "Virtual Machines Dadsv5 Series",
+      "skuName": "Standard_D8ads_v5",
+      "meterName": "D8ads v5",
+      "meterId": "05670124-020c-5967-b5d7-d911b4ac789a",
+      "effectiveStartDate": "2021-12-01T00:00:00Z"
+    },
+    "southeastasia": {
+      "retailPrice": 0.516,
+      "productName": "Virtual Machines Dadsv5 Series",
+      "skuName": "Standard_D8ads_v5",
+      "meterName": "D8ads v5",
+      "meterId": "1aed12ac-7c3a-57d7-be5d-0650ff50341b",
+      "effectiveStartDate": "2021-11-01T00:00:00Z"
+    },
+    "eastasia": {
+      "retailPrice": 0.568,
+      "productName": "Virtual Machines Dadsv5 Series",
+      "skuName": "Standard_D8ads_v5",
+      "meterName": "D8ads v5",
+      "meterId": "376fcb96-961e-5d8c-81cc-523a5b7d8202",
+      "effectiveStartDate": "2021-11-01T00:00:00Z"
+    },
+    "westus3": {
+      "retailPrice": 0.412,
+      "productName": "Virtual Machines Dadsv5 Series",
+      "skuName": "Standard_D8ads_v5",
+      "meterName": "D8ads v5",
+      "meterId": "3e6c7bd5-cf2d-51f0-821e-1e24d1d6d2ac",
+      "effectiveStartDate": "2022-08-01T00:00:00Z"
+    },
+    "ukwest": {
+      "retailPrice": 0.499,
+      "productName": "Virtual Machines Dadsv5 Series",
+      "skuName": "Standard_D8ads_v5",
+      "meterName": "D8ads v5",
+      "meterId": "780e25a1-ee65-5b8b-808b-0829fd69adac",
+      "effectiveStartDate": "2021-11-01T00:00:00Z"
+    },
+    "switzerlandnorth": {
+      "retailPrice": 0.589,
+      "productName": "Virtual Machines Dadsv5 Series",
+      "skuName": "Standard_D8ads_v5",
+      "meterName": "D8ads v5",
+      "meterId": "79ad61c1-78e8-5153-8de8-5fb70c31cee8",
+      "effectiveStartDate": "2022-11-01T00:00:00Z"
+    },
+    "westeurope": {
+      "retailPrice": 0.5,
+      "productName": "Virtual Machines Dadsv5 Series",
+      "skuName": "Standard_D8ads_v5",
+      "meterName": "D8ads v5",
+      "meterId": "87a97449-de08-5ecb-9453-dffc3fc53f2a",
+      "effectiveStartDate": "2021-11-01T00:00:00Z"
+    },
+    "uaenorth": {
+      "retailPrice": 0.508,
+      "productName": "Virtual Machines Dadsv5 Series",
+      "skuName": "Standard_D8ads_v5",
+      "meterName": "D8ads v5",
+      "meterId": "93bd0249-729f-5c5d-bdac-1dba303e10ae",
+      "effectiveStartDate": "2022-11-01T00:00:00Z"
+    },
+    "australiaeast": {
+      "retailPrice": 0.52,
+      "productName": "Virtual Machines Dadsv5 Series",
+      "skuName": "Standard_D8ads_v5",
+      "meterName": "D8ads v5",
+      "meterId": "a222fdd0-953e-54cd-b9b9-82f6fa85c494",
+      "effectiveStartDate": "2021-11-01T00:00:00Z"
+    },
+    "northeurope": {
+      "retailPrice": 0.46,
+      "productName": "Virtual Machines Dadsv5 Series",
+      "skuName": "Standard_D8ads_v5",
+      "meterName": "D8ads v5",
+      "meterId": "b33d0ef8-1f70-5bc8-8dfc-ab9a9fa923e5",
+      "effectiveStartDate": "2021-12-01T00:00:00Z"
+    },
+    "centralus": {
+      "retailPrice": 0.466,
+      "productName": "Virtual Machines Dadsv5 Series",
+      "skuName": "Standard_D8ads_v5",
+      "meterName": "D8ads v5",
+      "meterId": "c323c555-4b0c-52dd-afca-b5e4a5320637",
+      "effectiveStartDate": "2021-11-01T00:00:00Z"
+    },
+    "southcentralus": {
+      "retailPrice": 0.494,
+      "productName": "Virtual Machines Dadsv5 Series",
+      "skuName": "Standard_D8ads_v5",
+      "meterName": "D8ads v5",
+      "meterId": "c4f4f171-5a49-5705-9fcc-d1bdbe66f2be",
+      "effectiveStartDate": "2021-11-01T00:00:00Z"
+    },
+    "uksouth": {
+      "retailPrice": 0.48,
+      "productName": "Virtual Machines Dadsv5 Series",
+      "skuName": "Standard_D8ads_v5",
+      "meterName": "D8ads v5",
+      "meterId": "d46f643a-e7b3-5193-98c8-b4e7734ad91b",
+      "effectiveStartDate": "2021-11-01T00:00:00Z"
+    },
+    "australiasoutheast": {
+      "retailPrice": 0.536,
+      "productName": "Virtual Machines Dadsv5 Series",
+      "skuName": "Standard_D8ads_v5",
+      "meterName": "D8ads v5",
+      "meterId": "ed8491a0-f24c-5ebe-aca8-47bf22a6fdb6",
+      "effectiveStartDate": "2021-11-01T00:00:00Z"
+    }
+  },
+  "Standard_D4ads_v5": {
+    "centralus": {
+      "retailPrice": 0.233,
+      "productName": "Virtual Machines Dadsv5 Series",
+      "skuName": "Standard_D4ads_v5",
+      "meterName": "D4ads v5",
+      "meterId": "0fd2a8b8-d4fb-58b7-96cc-e59d6939336a",
+      "effectiveStartDate": "2021-11-01T00:00:00Z"
+    },
+    "eastasia": {
+      "retailPrice": 0.284,
+      "productName": "Virtual Machines Dadsv5 Series",
+      "skuName": "Standard_D4ads_v5",
+      "meterName": "D4ads v5",
+      "meterId": "1572da21-fb4a-59f5-ba69-494c16345500",
+      "effectiveStartDate": "2021-11-01T00:00:00Z"
+    },
+    "westus3": {
+      "retailPrice": 0.206,
+      "productName": "Virtual Machines Dadsv5 Series",
+      "skuName": "Standard_D4ads_v5",
+      "meterName": "D4ads v5",
+      "meterId": "1986b047-c454-5856-b2e3-d89b5939fc99",
+      "effectiveStartDate": "2022-08-01T00:00:00Z"
+    },
+    "australiaeast": {
+      "retailPrice": 0.26,
+      "productName": "Virtual Machines Dadsv5 Series",
+      "skuName": "Standard_D4ads_v5",
+      "meterName": "D4ads v5",
+      "meterId": "24e6e2b9-6c6a-599d-aab4-09b1e9b2b103",
+      "effectiveStartDate": "2021-11-01T00:00:00Z"
+    },
+    "eastus2": {
+      "retailPrice": 0.206,
+      "productName": "Virtual Machines Dadsv5 Series",
+      "skuName": "Standard_D4ads_v5",
+      "meterName": "D4ads v5",
+      "meterId": "2565b464-c3c2-582c-b4bc-b90de6463143",
+      "effectiveStartDate": "2021-11-01T00:00:00Z"
+    },
+    "eastus": {
+      "retailPrice": 0.206,
+      "productName": "Virtual Machines Dadsv5 Series",
+      "skuName": "Standard_D4ads_v5",
+      "meterName": "D4ads v5",
+      "meterId": "60d49129-91a2-5ce8-957d-53824f068b15",
+      "effectiveStartDate": "2021-12-01T00:00:00Z"
+    },
+    "australiasoutheast": {
+      "retailPrice": 0.268,
+      "productName": "Virtual Machines Dadsv5 Series",
+      "skuName": "Standard_D4ads_v5",
+      "meterName": "D4ads v5",
+      "meterId": "63a65309-5e58-524c-a9c3-d2477c1a2511",
+      "effectiveStartDate": "2021-11-01T00:00:00Z"
+    },
+    "northeurope": {
+      "retailPrice": 0.23,
+      "productName": "Virtual Machines Dadsv5 Series",
+      "skuName": "Standard_D4ads_v5",
+      "meterName": "D4ads v5",
+      "meterId": "6965deae-0c1b-5b3f-b879-f40068d2435a",
+      "effectiveStartDate": "2021-12-01T00:00:00Z"
+    },
+    "southeastasia": {
+      "retailPrice": 0.258,
+      "productName": "Virtual Machines Dadsv5 Series",
+      "skuName": "Standard_D4ads_v5",
+      "meterName": "D4ads v5",
+      "meterId": "6ff93c6d-0b7e-5d63-bb8f-1616b16ea7df",
+      "effectiveStartDate": "2021-11-01T00:00:00Z"
+    },
+    "uksouth": {
+      "retailPrice": 0.24,
+      "productName": "Virtual Machines Dadsv5 Series",
+      "skuName": "Standard_D4ads_v5",
+      "meterName": "D4ads v5",
+      "meterId": "8f7db93b-b39c-5075-a32c-981189515c09",
+      "effectiveStartDate": "2021-11-01T00:00:00Z"
+    },
+    "southcentralus": {
+      "retailPrice": 0.247,
+      "productName": "Virtual Machines Dadsv5 Series",
+      "skuName": "Standard_D4ads_v5",
+      "meterName": "D4ads v5",
+      "meterId": "97f4e4bb-b082-5a3c-afa5-560cc43a61e7",
+      "effectiveStartDate": "2021-11-01T00:00:00Z"
+    },
+    "uaenorth": {
+      "retailPrice": 0.254,
+      "productName": "Virtual Machines Dadsv5 Series",
+      "skuName": "Standard_D4ads_v5",
+      "meterName": "D4ads v5",
+      "meterId": "ba75fc80-effb-506c-a078-0560e04964e2",
+      "effectiveStartDate": "2022-11-01T00:00:00Z"
+    },
+    "switzerlandnorth": {
+      "retailPrice": 0.295,
+      "productName": "Virtual Machines Dadsv5 Series",
+      "skuName": "Standard_D4ads_v5",
+      "meterName": "D4ads v5",
+      "meterId": "d3107b90-6480-567a-8d10-c404a810b30f",
+      "effectiveStartDate": "2022-11-01T00:00:00Z"
+    },
+    "westeurope": {
+      "retailPrice": 0.25,
+      "productName": "Virtual Machines Dadsv5 Series",
+      "skuName": "Standard_D4ads_v5",
+      "meterName": "D4ads v5",
+      "meterId": "dbc6a198-7112-5ed2-8b3b-ca4e362e0266",
+      "effectiveStartDate": "2021-11-01T00:00:00Z"
+    },
+    "ukwest": {
+      "retailPrice": 0.249,
+      "productName": "Virtual Machines Dadsv5 Series",
+      "skuName": "Standard_D4ads_v5",
+      "meterName": "D4ads v5",
+      "meterId": "f8c70306-b756-59db-b84d-4e77f43f4d6a",
+      "effectiveStartDate": "2021-11-01T00:00:00Z"
+    }
+  },
+  "Standard_E8ads_v5": {
+    "australiaeast": {
+      "retailPrice": 0.636,
+      "productName": "Virtual Machines Eadsv5 Series",
+      "skuName": "E8ads v5",
+      "meterName": "E8ads v5",
+      "meterId": "105edccf-9c83-521b-9968-52603e2e0a59",
+      "effectiveStartDate": "2021-11-01T00:00:00Z"
+    },
+    "eastus2": {
+      "retailPrice": 0.524,
+      "productName": "Virtual Machines Eadsv5 Series",
+      "skuName": "E8ads v5",
+      "meterName": "E8ads v5",
+      "meterId": "2c82ae70-0cdb-5ef2-9300-01633d113e77",
+      "effectiveStartDate": "2021-11-01T00:00:00Z"
+    },
+    "northeurope": {
+      "retailPrice": 0.584,
+      "productName": "Virtual Machines Eadsv5 Series",
+      "skuName": "E8ads v5",
+      "meterName": "E8ads v5",
+      "meterId": "2f474204-06db-5d8d-a1e1-ddb3136cb5fb",
+      "effectiveStartDate": "2021-12-01T00:00:00Z"
+    },
+    "switzerlandnorth": {
+      "retailPrice": 0.749,
+      "productName": "Virtual Machines Eadsv5 Series",
+      "skuName": "E8ads v5",
+      "meterName": "E8ads v5",
+      "meterId": "35e7f5ce-2aa0-50be-8cd9-3b1a326c7450",
+      "effectiveStartDate": "2022-11-01T00:00:00Z"
+    },
+    "westeurope": {
+      "retailPrice": 0.632,
+      "productName": "Virtual Machines Eadsv5 Series",
+      "skuName": "E8ads v5",
+      "meterName": "E8ads v5",
+      "meterId": "5b63cb05-191e-5f7f-b894-e7e49f476a1e",
+      "effectiveStartDate": "2021-11-01T00:00:00Z"
+    },
+    "centralus": {
+      "retailPrice": 0.592,
+      "productName": "Virtual Machines Eadsv5 Series",
+      "skuName": "E8ads v5",
+      "meterName": "E8ads v5",
+      "meterId": "6f9b9aa9-c1eb-53b2-b98e-b603e270c603",
+      "effectiveStartDate": "2021-11-01T00:00:00Z"
+    },
+    "southcentralus": {
+      "retailPrice": 0.629,
+      "productName": "Virtual Machines Eadsv5 Series",
+      "skuName": "E8ads v5",
+      "meterName": "E8ads v5",
+      "meterId": "7bdbe17b-50f7-50d2-8f29-073c81209d7b",
+      "effectiveStartDate": "2021-11-01T00:00:00Z"
+    },
+    "westus3": {
+      "retailPrice": 0.524,
+      "productName": "Virtual Machines Eadsv5 Series",
+      "skuName": "E8ads v5",
+      "meterName": "E8ads v5",
+      "meterId": "b78a65a7-9d5e-5be6-a354-202efc0cd5a4",
+      "effectiveStartDate": "2022-08-01T00:00:00Z"
+    },
+    "ukwest": {
+      "retailPrice": 0.634,
+      "productName": "Virtual Machines Eadsv5 Series",
+      "skuName": "E8ads v5",
+      "meterName": "E8ads v5",
+      "meterId": "b948c95c-e458-55f9-bdec-6c2fbb66903c",
+      "effectiveStartDate": "2021-11-01T00:00:00Z"
+    },
+    "southeastasia": {
+      "retailPrice": 0.636,
+      "productName": "Virtual Machines Eadsv5 Series",
+      "skuName": "E8ads v5",
+      "meterName": "E8ads v5",
+      "meterId": "c3d0e705-4f2c-5777-9f7e-0f3924224854",
+      "effectiveStartDate": "2021-11-01T00:00:00Z"
+    },
+    "australiasoutheast": {
+      "retailPrice": 0.681,
+      "productName": "Virtual Machines Eadsv5 Series",
+      "skuName": "E8ads v5",
+      "meterName": "E8ads v5",
+      "meterId": "d30f98b1-e641-5915-8b89-1a42a03b7ec2",
+      "effectiveStartDate": "2021-11-01T00:00:00Z"
+    },
+    "uksouth": {
+      "retailPrice": 0.616,
+      "productName": "Virtual Machines Eadsv5 Series",
+      "skuName": "E8ads v5",
+      "meterName": "E8ads v5",
+      "meterId": "d62416ab-b138-5365-bf26-cab0b8f03aa0",
+      "effectiveStartDate": "2021-11-01T00:00:00Z"
+    },
+    "eastus": {
+      "retailPrice": 0.524,
+      "productName": "Virtual Machines Eadsv5 Series",
+      "skuName": "E8ads v5",
+      "meterName": "E8ads v5",
+      "meterId": "d8feed11-a05c-504c-9f1b-4360198d6c05",
+      "effectiveStartDate": "2021-12-01T00:00:00Z"
+    },
+    "uaenorth": {
+      "retailPrice": 0.644,
+      "productName": "Virtual Machines Eadsv5 Series",
+      "skuName": "E8ads v5",
+      "meterName": "E8ads v5",
+      "meterId": "dff9b5cc-1496-5dd0-9c24-585ae29855bb",
+      "effectiveStartDate": "2022-11-01T00:00:00Z"
+    },
+    "eastasia": {
+      "retailPrice": 0.694,
+      "productName": "Virtual Machines Eadsv5 Series",
+      "skuName": "E8ads v5",
+      "meterName": "E8ads v5",
+      "meterId": "e4ea3d0c-34d7-5d47-a058-c5783b909103",
+      "effectiveStartDate": "2021-11-01T00:00:00Z"
+    }
+  },
+  "Standard_E4ads_v5": {
+    "ukwest": {
+      "retailPrice": 0.317,
+      "productName": "Virtual Machines Eadsv5 Series",
+      "skuName": "E4ads v5",
+      "meterName": "E4ads v5",
+      "meterId": "0a3e733b-86b3-519a-a30c-67746914c674",
+      "effectiveStartDate": "2021-11-01T00:00:00Z"
+    },
+    "southcentralus": {
+      "retailPrice": 0.314,
+      "productName": "Virtual Machines Eadsv5 Series",
+      "skuName": "E4ads v5",
+      "meterName": "E4ads v5",
+      "meterId": "1dfab292-5ff6-5297-8dcd-e487756b71eb",
+      "effectiveStartDate": "2021-11-01T00:00:00Z"
+    },
+    "centralus": {
+      "retailPrice": 0.296,
+      "productName": "Virtual Machines Eadsv5 Series",
+      "skuName": "E4ads v5",
+      "meterName": "E4ads v5",
+      "meterId": "2a0b8515-4a77-533e-9ce1-8eb52b124009",
+      "effectiveStartDate": "2021-11-01T00:00:00Z"
+    },
+    "northeurope": {
+      "retailPrice": 0.292,
+      "productName": "Virtual Machines Eadsv5 Series",
+      "skuName": "E4ads v5",
+      "meterName": "E4ads v5",
+      "meterId": "3913f91a-7284-5a87-8f83-874d323fdd28",
+      "effectiveStartDate": "2021-12-01T00:00:00Z"
+    },
+    "australiasoutheast": {
+      "retailPrice": 0.341,
+      "productName": "Virtual Machines Eadsv5 Series",
+      "skuName": "E4ads v5",
+      "meterName": "E4ads v5",
+      "meterId": "4a5ba1c5-7147-5596-ab30-c1b0dec319d7",
+      "effectiveStartDate": "2021-11-01T00:00:00Z"
+    },
+    "westus3": {
+      "retailPrice": 0.262,
+      "productName": "Virtual Machines Eadsv5 Series",
+      "skuName": "E4ads v5",
+      "meterName": "E4ads v5",
+      "meterId": "726c5c3c-8c8c-553b-a0fe-740ba646bf93",
+      "effectiveStartDate": "2022-08-01T00:00:00Z"
+    },
+    "eastus": {
+      "retailPrice": 0.262,
+      "productName": "Virtual Machines Eadsv5 Series",
+      "skuName": "E4ads v5",
+      "meterName": "E4ads v5",
+      "meterId": "749ac5fe-04b0-50d8-8512-754da0342753",
+      "effectiveStartDate": "2021-12-01T00:00:00Z"
+    },
+    "australiaeast": {
+      "retailPrice": 0.318,
+      "productName": "Virtual Machines Eadsv5 Series",
+      "skuName": "E4ads v5",
+      "meterName": "E4ads v5",
+      "meterId": "7f24c573-b926-5ea4-a32c-32f7d822897f",
+      "effectiveStartDate": "2021-11-01T00:00:00Z"
+    },
+    "eastus2": {
+      "retailPrice": 0.262,
+      "productName": "Virtual Machines Eadsv5 Series",
+      "skuName": "E4ads v5",
+      "meterName": "E4ads v5",
+      "meterId": "7f54aaeb-368c-5dbb-8edf-61dc1d1ffbc1",
+      "effectiveStartDate": "2021-11-01T00:00:00Z"
+    },
+    "switzerlandnorth": {
+      "retailPrice": 0.375,
+      "productName": "Virtual Machines Eadsv5 Series",
+      "skuName": "E4ads v5",
+      "meterName": "E4ads v5",
+      "meterId": "8cbceb76-5ff1-5d26-8683-9ef036527473",
+      "effectiveStartDate": "2022-11-01T00:00:00Z"
+    },
+    "uksouth": {
+      "retailPrice": 0.308,
+      "productName": "Virtual Machines Eadsv5 Series",
+      "skuName": "E4ads v5",
+      "meterName": "E4ads v5",
+      "meterId": "9dd7da99-2c49-5f9d-a847-0af7c3f268a8",
+      "effectiveStartDate": "2021-11-01T00:00:00Z"
+    },
+    "eastasia": {
+      "retailPrice": 0.347,
+      "productName": "Virtual Machines Eadsv5 Series",
+      "skuName": "E4ads v5",
+      "meterName": "E4ads v5",
+      "meterId": "9f62e5a7-f76b-5ce9-a9f2-fe57fcc15745",
+      "effectiveStartDate": "2021-11-01T00:00:00Z"
+    },
+    "westeurope": {
+      "retailPrice": 0.316,
+      "productName": "Virtual Machines Eadsv5 Series",
+      "skuName": "E4ads v5",
+      "meterName": "E4ads v5",
+      "meterId": "ab65c5d9-9b8c-50f2-be68-1a28f2dde0d2",
+      "effectiveStartDate": "2021-11-01T00:00:00Z"
+    },
+    "uaenorth": {
+      "retailPrice": 0.322,
+      "productName": "Virtual Machines Eadsv5 Series",
+      "skuName": "E4ads v5",
+      "meterName": "E4ads v5",
+      "meterId": "cd0b6584-25d1-5a26-841b-81320157957b",
+      "effectiveStartDate": "2022-11-01T00:00:00Z"
+    },
+    "southeastasia": {
+      "retailPrice": 0.318,
+      "productName": "Virtual Machines Eadsv5 Series",
+      "skuName": "E4ads v5",
+      "meterName": "E4ads v5",
+      "meterId": "e2c92c8d-43e8-565b-971f-cb091278a608",
+      "effectiveStartDate": "2021-11-01T00:00:00Z"
+    }
+  },
+  "Standard_D8as_v5": {
+    "eastus": {
+      "retailPrice": 0.344,
+      "productName": "Virtual Machines Dasv5 Series",
+      "skuName": "Standard_D8as_v5",
+      "meterName": "D8as v5",
+      "meterId": "0e0e811e-2055-5d0b-9b78-e1d88137c1e4",
+      "effectiveStartDate": "2021-12-01T00:00:00Z"
+    },
+    "westus3": {
+      "retailPrice": 0.344,
+      "productName": "Virtual Machines Dasv5 Series",
+      "skuName": "Standard_D8as_v5",
+      "meterName": "D8as v5",
+      "meterId": "20d4231f-70cb-573a-af21-5c488fb777de",
+      "effectiveStartDate": "2022-08-01T00:00:00Z"
+    },
+    "eastasia": {
+      "retailPrice": 0.476,
+      "productName": "Virtual Machines Dasv5 Series",
+      "skuName": "Standard_D8as_v5",
+      "meterName": "D8as v5",
+      "meterId": "28baa94d-6624-5597-abfd-762d8faf87a0",
+      "effectiveStartDate": "2021-11-01T00:00:00Z"
+    },
+    "uaenorth": {
+      "retailPrice": 0.424,
+      "productName": "Virtual Machines Dasv5 Series",
+      "skuName": "Standard_D8as_v5",
+      "meterName": "D8as v5",
+      "meterId": "2a485f44-cf57-5b8a-9fc1-8f1d7d2c0afa",
+      "effectiveStartDate": "2022-11-01T00:00:00Z"
+    },
+    "centralus": {
+      "retailPrice": 0.389,
+      "productName": "Virtual Machines Dasv5 Series",
+      "skuName": "Standard_D8as_v5",
+      "meterName": "D8as v5",
+      "meterId": "628f5730-b7e4-5776-86dd-e7e92766e68e",
+      "effectiveStartDate": "2021-11-01T00:00:00Z"
+    },
+    "southeastasia": {
+      "retailPrice": 0.432,
+      "productName": "Virtual Machines Dasv5 Series",
+      "skuName": "Standard_D8as_v5",
+      "meterName": "D8as v5",
+      "meterId": "6b607442-02c7-5e12-8306-725f8a3dcd17",
+      "effectiveStartDate": "2021-11-01T00:00:00Z"
+    },
+    "ukwest": {
+      "retailPrice": 0.416,
+      "productName": "Virtual Machines Dasv5 Series",
+      "skuName": "Standard_D8as_v5",
+      "meterName": "D8as v5",
+      "meterId": "7d6d7c18-a9eb-5cfa-8094-c822b264cb90",
+      "effectiveStartDate": "2021-11-01T00:00:00Z"
+    },
+    "australiasoutheast": {
+      "retailPrice": 0.447,
+      "productName": "Virtual Machines Dasv5 Series",
+      "skuName": "Standard_D8as_v5",
+      "meterName": "D8as v5",
+      "meterId": "89ee9a02-b592-5492-9e67-40f602b66ff7",
+      "effectiveStartDate": "2021-11-01T00:00:00Z"
+    },
+    "eastus2": {
+      "retailPrice": 0.344,
+      "productName": "Virtual Machines Dasv5 Series",
+      "skuName": "Standard_D8as_v5",
+      "meterName": "D8as v5",
+      "meterId": "8dea0ca7-7477-5a5b-958e-02a80135eec0",
+      "effectiveStartDate": "2021-11-01T00:00:00Z"
+    },
+    "australiaeast": {
+      "retailPrice": 0.432,
+      "productName": "Virtual Machines Dasv5 Series",
+      "skuName": "Standard_D8as_v5",
+      "meterName": "D8as v5",
+      "meterId": "abc7ae91-92a3-5dd2-960c-dbb5f8fbdcdc",
+      "effectiveStartDate": "2021-11-01T00:00:00Z"
+    },
+    "uksouth": {
+      "retailPrice": 0.4,
+      "productName": "Virtual Machines Dasv5 Series",
+      "skuName": "Standard_D8as_v5",
+      "meterName": "D8as v5",
+      "meterId": "b456edaa-db4a-56ab-8568-8131471f3c00",
+      "effectiveStartDate": "2021-11-01T00:00:00Z"
+    },
+    "westeurope": {
+      "retailPrice": 0.416,
+      "productName": "Virtual Machines Dasv5 Series",
+      "skuName": "Standard_D8as_v5",
+      "meterName": "D8as v5",
+      "meterId": "caee42fb-5e41-5ffa-8aa6-65e1d871b269",
+      "effectiveStartDate": "2021-11-01T00:00:00Z"
+    },
+    "northeurope": {
+      "retailPrice": 0.384,
+      "productName": "Virtual Machines Dasv5 Series",
+      "skuName": "Standard_D8as_v5",
+      "meterName": "D8as v5",
+      "meterId": "d6b7fbc6-5a85-56be-87d7-cda015d6d8b2",
+      "effectiveStartDate": "2021-12-01T00:00:00Z"
+    },
+    "switzerlandnorth": {
+      "retailPrice": 0.492,
+      "productName": "Virtual Machines Dasv5 Series",
+      "skuName": "Standard_D8as_v5",
+      "meterName": "D8as v5",
+      "meterId": "ee69cd38-68b6-5b4d-9b7e-ddc89b581865",
+      "effectiveStartDate": "2022-11-01T00:00:00Z"
+    },
+    "southcentralus": {
+      "retailPrice": 0.413,
+      "productName": "Virtual Machines Dasv5 Series",
+      "skuName": "Standard_D8as_v5",
+      "meterName": "D8as v5",
+      "meterId": "f9e8cb7d-b487-5d0a-98a8-ffa8cf388169",
+      "effectiveStartDate": "2021-11-01T00:00:00Z"
+    }
+  },
+  "Standard_NC40ads_H100_v5": {
+    "uaenorth": {
+      "retailPrice": 9.98,
+      "productName": "Virtual Machines NCadsH100v5 Series",
+      "skuName": "NC40adsH100v5",
+      "meterName": "NC40adsH100v5",
+      "meterId": "0063c674-dea7-571c-8917-7033a1324177",
+      "effectiveStartDate": "2024-07-01T00:00:00Z"
+    },
+    "southcentralus": {
+      "retailPrice": 8.38,
+      "productName": "Virtual Machines NCadsH100v5 Series",
+      "skuName": "NC40adsH100v5",
+      "meterName": "NC40adsH100v5",
+      "meterId": "25eaf878-5f75-512f-ac37-4106d07fcc68",
+      "effectiveStartDate": "2024-03-01T00:00:00Z"
+    },
+    "eastus": {
+      "retailPrice": 6.98,
+      "productName": "Virtual Machines NCadsH100v5 Series",
+      "skuName": "NC40adsH100v5",
+      "meterName": "NC40adsH100v5",
+      "meterId": "5e4e09e8-bed6-54d4-a3d4-2fb7cbd80124",
+      "effectiveStartDate": "2024-03-01T00:00:00Z"
+    },
+    "uksouth": {
+      "retailPrice": 8.725,
+      "productName": "Virtual Machines NCadsH100v5 Series",
+      "skuName": "NC40adsH100v5",
+      "meterName": "NC40adsH100v5",
+      "meterId": "77028984-e375-5389-bfc0-a9a487d536bf",
+      "effectiveStartDate": "2024-05-01T00:00:00Z"
+    },
+    "australiaeast": {
+      "retailPrice": 10.121,
+      "productName": "Virtual Machines NCadsH100v5 Series",
+      "skuName": "NC40adsH100v5",
+      "meterName": "NC40adsH100v5",
+      "meterId": "85515ab4-e907-5835-84d2-84f1fa6ff69b",
+      "effectiveStartDate": "2024-05-01T00:00:00Z"
+    },
+    "switzerlandnorth": {
+      "retailPrice": 9.981,
+      "productName": "Virtual Machines NCadsH100v5 Series",
+      "skuName": "NC40adsH100v5",
+      "meterName": "NC40adsH100v5",
+      "meterId": "86125ff1-f1fb-541b-b691-dd6b4d88e55c",
+      "effectiveStartDate": "2024-05-01T00:00:00Z"
+    },
+    "westus3": {
+      "retailPrice": 6.98,
+      "productName": "Virtual Machines NCadsH100v5 Series",
+      "skuName": "NC40adsH100v5",
+      "meterName": "NC40adsH100v5",
+      "meterId": "8a40bb0e-b5a6-512e-b57c-b3cb7e4e0db4",
+      "effectiveStartDate": "2024-03-01T00:00:00Z"
+    },
+    "centralus": {
+      "retailPrice": 8.585,
+      "productName": "Virtual Machines NCadsH100v5 Series",
+      "skuName": "NC40adsH100v5",
+      "meterName": "NC40adsH100v5",
+      "meterId": "957606dd-faa2-5895-aa2f-91813c816765",
+      "effectiveStartDate": "2025-09-01T00:00:00Z"
+    },
+    "southeastasia": {
+      "retailPrice": 9.074,
+      "productName": "Virtual Machines NCadsH100v5 Series",
+      "skuName": "NC40adsH100v5",
+      "meterName": "NC40adsH100v5",
+      "meterId": "9ac2f450-1a92-541a-a2f6-b02d5ff00857",
+      "effectiveStartDate": "2024-05-01T00:00:00Z"
+    },
+    "ukwest": {
+      "retailPrice": 9.14,
+      "productName": "Virtual Machines NCadsH100v5 Series",
+      "skuName": "NC40adsH100v5",
+      "meterName": "NC40adsH100v5",
+      "meterId": "b9cb0fb4-9936-52b1-b561-4b45ff2814a3",
+      "effectiveStartDate": "2026-09-01T00:00:00Z"
+    },
+    "eastus2": {
+      "retailPrice": 6.98,
+      "productName": "Virtual Machines NCadsH100v5 Series",
+      "skuName": "NC40adsH100v5",
+      "meterName": "NC40adsH100v5",
+      "meterId": "d169ab11-0d52-5c3b-ac1a-a3d3cf602d4d",
+      "effectiveStartDate": "2024-03-01T00:00:00Z"
+    },
+    "westeurope": {
+      "retailPrice": 9.08,
+      "productName": "Virtual Machines NCadsH100v5 Series",
+      "skuName": "NC40adsH100v5",
+      "meterName": "NC40adsH100v5",
+      "meterId": "f733d0f6-1c23-53c0-9bb2-c5c16b8053c1",
+      "effectiveStartDate": "2024-03-01T00:00:00Z"
+    },
+    "northeurope": {
+      "retailPrice": 8.376,
+      "productName": "Virtual Machines NCadsH100v5 Series",
+      "skuName": "NC40adsH100v5",
+      "meterName": "NC40adsH100v5",
+      "meterId": "f9f00592-85c9-5303-ade2-62481ac91a0a",
+      "effectiveStartDate": "2024-05-01T00:00:00Z"
+    }
+  }
+}

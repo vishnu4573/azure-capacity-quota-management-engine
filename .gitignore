@@ -1,0 +1,7 @@
+# Raw Azure inventory exports are kept out of version control (see cost-model/data/README.md)
+cost-model/data/*
+!cost-model/data/README.md
+__pycache__/
+*.pyc
+.venv/
+site/

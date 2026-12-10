@@ -1,0 +1,187 @@
+{
+  "total_crgs_catalogue": 855,
+  "active_crgs_catalogue": 70,
+  "greenfield_crgs_catalogue": 785,
+  "total_subscriptions_mapped": 1416,
+  "classification_method_counts": {
+    "parsed": 1281,
+    "defaulted": 98,
+    "fuzzy": 37
+  },
+  "total_domain_reserved_slots": 49065,
+  "total_domain_monthly_cost": 12943145.28,
+  "total_domain_annual_cost": 155317743.36,
+  "domain_breakdown": [
+    {
+      "domain_group": "platform",
+      "prod_slots": 18814,
+      "drfloor_slots": 18814,
+      "nonprod_slots": 1206,
+      "total_slots": 38834,
+      "monthly_cost": 10374257.03,
+      "annual_cost": 124491084.36
+    },
+    {
+      "domain_group": "commerce",
+      "prod_slots": 2770,
+      "drfloor_slots": 2770,
+      "nonprod_slots": 0,
+      "total_slots": 5540,
+      "monthly_cost": 1487258.2,
+      "annual_cost": 17847098.4
+    },
+    {
+      "domain_group": "catman",
+      "prod_slots": 1016,
+      "drfloor_slots": 1016,
+      "nonprod_slots": 182,
+      "total_slots": 2214,
+      "monthly_cost": 474441.6,
+      "annual_cost": 5693299.2
+    },
+    {
+      "domain_group": "execml",
+      "prod_slots": 821,
+      "drfloor_slots": 821,
+      "nonprod_slots": 28,
+      "total_slots": 1670,
+      "monthly_cost": 404730.98,
+      "annual_cost": 4856771.76
+    },
+    {
+      "domain_group": "tms",
+      "prod_slots": 0,
+      "drfloor_slots": 0,
+      "nonprod_slots": 230,
+      "total_slots": 230,
+      "monthly_cost": 62739.12,
+      "annual_cost": 752869.44
+    },
+    {
+      "domain_group": "scpo",
+      "prod_slots": 0,
+      "drfloor_slots": 0,
+      "nonprod_slots": 240,
+      "total_slots": 240,
+      "monthly_cost": 53570.32,
+      "annual_cost": 642843.84
+    },
+    {
+      "domain_group": "wfm",
+      "prod_slots": 0,
+      "drfloor_slots": 0,
+      "nonprod_slots": 169,
+      "total_slots": 169,
+      "monthly_cost": 36993.48,
+      "annual_cost": 443921.76
+    },
+    {
+      "domain_group": "wms",
+      "prod_slots": 0,
+      "drfloor_slots": 0,
+      "nonprod_slots": 81,
+      "total_slots": 81,
+      "monthly_cost": 20383.06,
+      "annual_cost": 244596.72
+    },
+    {
+      "domain_group": "pfnd",
+      "prod_slots": 6,
+      "drfloor_slots": 6,
+      "nonprod_slots": 18,
+      "total_slots": 30,
+      "monthly_cost": 10328.04,
+      "annual_cost": 123936.48
+    },
+    {
+      "domain_group": "pexos",
+      "prod_slots": 3,
+      "drfloor_slots": 3,
+      "nonprod_slots": 11,
+      "total_slots": 17,
+      "monthly_cost": 5844.38,
+      "annual_cost": 70132.56
+    },
+    {
+      "domain_group": "planning",
+      "prod_slots": 0,
+      "drfloor_slots": 0,
+      "nonprod_slots": 16,
+      "total_slots": 16,
+      "monthly_cost": 5442.88,
+      "annual_cost": 65314.56
+    },
+    {
+      "domain_group": "panalytics",
+      "prod_slots": 0,
+      "drfloor_slots": 0,
+      "nonprod_slots": 7,
+      "total_slots": 7,
+      "monthly_cost": 2223.58,
+      "annual_cost": 26682.96
+    },
+    {
+      "domain_group": "pdc",
+      "prod_slots": 0,
+      "drfloor_slots": 0,
+      "nonprod_slots": 8,
+      "total_slots": 8,
+      "monthly_cost": 1870.99,
+      "annual_cost": 22451.88
+    },
+    {
+      "domain_group": "genai",
+      "prod_slots": 0,
+      "drfloor_slots": 0,
+      "nonprod_slots": 3,
+      "total_slots": 3,
+      "monthly_cost": 1020.54,
+      "annual_cost": 12246.48
+    },
+    {
+      "domain_group": "returns",
+      "prod_slots": 0,
+      "drfloor_slots": 0,
+      "nonprod_slots": 3,
+      "total_slots": 3,
+      "monthly_cost": 1020.54,
+      "annual_cost": 12246.48
+    },
+    {
+      "domain_group": "e2efnd",
+      "prod_slots": 0,
+      "drfloor_slots": 0,
+      "nonprod_slots": 3,
+      "total_slots": 3,
+      "monthly_cost": 1020.54,
+      "annual_cost": 12246.48
+    },
+    {
+      "domain_group": "oby",
+      "prod_slots": 0,
+      "drfloor_slots": 0,
+      "nonprod_slots": 0,
+      "total_slots": 0,
+      "monthly_cost": 0.0,
+      "annual_cost": 0.0
+    },
+    {
+      "domain_group": "ux",
+      "prod_slots": 0,
+      "drfloor_slots": 0,
+      "nonprod_slots": 0,
+      "total_slots": 0,
+      "monthly_cost": 0.0,
+      "annual_cost": 0.0
+    },
+    {
+      "domain_group": "devx",
+      "prod_slots": 0,
+      "drfloor_slots": 0,
+      "nonprod_slots": 0,
+      "total_slots": 0,
+      "monthly_cost": 0.0,
+      "annual_cost": 0.0
+    }
+  ]
+}

@@ -1,0 +1,19 @@
+{
+  "est_inscope_row": 73,
+  "prc_tot_row": 230,
+  "dr_tot_row": 19,
+  "gpu_tot_row": 30,
+  "tot_curr_inscope": 21481,
+  "tot_curr_all_w1": 21520,
+  "tot_prod_res": 23416,
+  "tot_dr_res": 23416,
+  "tot_np_res": 2190,
+  "tot_all_res": 49022,
+  "tot_prod_cost": 6213101.54,
+  "tot_dr_cost": 6165281.43,
+  "tot_np_cost": 551676.33,
+  "tot_all_cost": 12930059.3,
+  "tot_annual_cost": 155160711.6,
+  "tot_gpu_desired": 48,
+  "tot_gpu_resources": 181
+}

@@ -1,0 +1,22 @@
+stateDiagram-v2
+    [*] --> PENDING : CPO.register()
+    PENDING --> RBAC_GRANTED : RBAC grants applied
+    PENDING --> BLOCKED : prerequisite failed
+    RBAC_GRANTED --> SHARED : sharingProfile PUT accepted
+    SHARED --> PROPAGATION_WAIT : 60-min ARM propagation
+    PROPAGATION_WAIT --> VERIFYING : wait complete
+    VERIFYING --> ACTIVE_STANDBY : all checks pass
+    VERIFYING --> RETRY_BACKOFF : ARG check failed
+    RETRY_BACKOFF --> VERIFYING : retry (exp. backoff)
+    RETRY_BACKOFF --> FAILED : max retries
+    ACTIVE_STANDBY --> ACTIVE_STANDBY_DEGRADED : capacity drift
+    ACTIVE_STANDBY_DEGRADED --> ACTIVE_STANDBY : drift resolved
+    ACTIVE_STANDBY --> IN_USE : DR event declared
+    IN_USE --> ACTIVE_STANDBY : failback complete
+    ACTIVE_STANDBY --> DEREGISTER_REQUESTED : deregistration
+    IN_USE --> DEREGISTER_REQUESTED : held until failback
+    DEREGISTER_REQUESTED --> DEREGISTERING : IN_USE cleared
+    DEREGISTERING --> DEREGISTERED : cleanup complete
+    DEREGISTERED --> [*]
+    FAILED --> [*]
+    BLOCKED --> [*]
