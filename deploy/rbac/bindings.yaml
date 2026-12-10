@@ -1,0 +1,31 @@
+# Bindings for in-cluster ServiceAccounts. Human group bindings (Platform Eng viewers, break-glass PIM group,
+# operator-config editors) need per-environment Entra group object IDs and live in the environment overlay.
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: crgpreregistration-writer
+  namespace: acrme-system
+  labels: {app.kubernetes.io/part-of: acrme}
+roleRef: {apiGroup: rbac.authorization.k8s.io, kind: Role, name: crgpreregistration-writer}
+subjects:
+  - {kind: ServiceAccount, name: cpo-prereg-api, namespace: acrme-system}
+  - {kind: ServiceAccount, name: cpo-prereg-trigger, namespace: acrme-system}
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: crgpreregistration-controller
+  namespace: acrme-system
+  labels: {app.kubernetes.io/part-of: acrme}
+roleRef: {apiGroup: rbac.authorization.k8s.io, kind: Role, name: crgpreregistration-controller}
+subjects:
+  - {kind: ServiceAccount, name: crgpreregistration-controller, namespace: acrme-system}
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRoleBinding
+metadata:
+  name: crgpreregistration-controller
+  labels: {app.kubernetes.io/part-of: acrme}
+roleRef: {apiGroup: rbac.authorization.k8s.io, kind: ClusterRole, name: crgpreregistration-controller}
+subjects:
+  - {kind: ServiceAccount, name: crgpreregistration-controller, namespace: acrme-system}

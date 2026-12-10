@@ -1,0 +1,6 @@
+# Test/lint toolchain for code outside cost-model/ (deploy/tests, tools/). Bounded versions (Rule 11).
+pytest>=8,<10
+PyYAML>=6.0,<7
+jsonschema>=4.22,<5
+ruff>=0.5,<1
+mypy>=1.10,<3

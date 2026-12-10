@@ -1,0 +1,12 @@
+# Repository-level ruff config for code outside cost-model/ (deploy/tests, tools/).
+# cost-model/ has its own config in cost-model/pyproject.toml; ruff picks the nearest one.
+line-length = 120
+target-version = "py311"
+extend-exclude = ["cost-model"]
+
+[lint]
+select = ["E", "F", "W", "I", "UP", "B", "N", "S", "SIM", "RUF"]
+ignore = ["RUF001", "RUF003"]
+
+[lint.per-file-ignores]
+"**/tests/**" = ["S101"]

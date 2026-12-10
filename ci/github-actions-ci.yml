@@ -1,0 +1,31 @@
+# Copy to .github/workflows/ci.yml to enable. It is kept here because the GitHub App lacks the `workflows` permission.
+name: ci
+on:
+  pull_request:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install
+        run: |
+          pip install -r requirements-dev.txt -r requirements-docs.txt
+          pip install -e "cost-model[dev]"
+      - name: Lint and type-check
+        run: |
+          ruff check deploy tools && ruff format --check deploy tools
+          mypy --strict --ignore-missing-imports deploy/tests tools
+          cd cost-model && ruff check src scripts tests && ruff format --check src scripts tests && mypy
+      - name: Tests
+        run: |
+          pytest -q deploy/tests tools/tests
+          cd cost-model && pytest -q
+      - name: Docs strict build (no publish)
+        run: python tools/docs_site.py build

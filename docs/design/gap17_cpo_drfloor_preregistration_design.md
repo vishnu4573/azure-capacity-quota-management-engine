@@ -7,13 +7,13 @@ date: "December 2026"
 | Field | Value |
 |-------|-------|
 | Document | GAP-17 Engineering Design — CPO DR-floor Pre-Registration Automation |
-| Version | Draft v0.3 |
+| Version | Draft v0.4 |
 | Status | For Platform Engineering + Cloud Ops review |
 | Parent document | Azure CRG Phase 2 Target-State Architecture v0.3 — §8.1, §8.4, §8.5, §8.6, §9.1, §11, GAP-17 (also touches GAP-01, GAP-13, GAP-16, GAP-19) |
 | Owner | Central Platform Engineering (CRG owner) — CPO team |
 | Consumers | Cloud Ops, QCE team, Security/IAM, DR program, domain platform leads |
 | Date | 10 December 2026 |
-| Change log | v0.3 (10 Dec 2026): K8s CRDs designated primary interaction mode; REST APIs secondary; CRD schema added (§6.1); controller reconcile loop replaces workflow steps (§7); admission webhook validation (§8.1); operator config CRD (§10). Also: triggers expressed as CR operations (§4), `status.phase` on the CR (§5), REST API documented as thin wrapper (§6.2), identities renumbered §6.3, audit adds K8s audit log (§9), `kubectl` examples (Appendix A). v0.2 (10 Dec 2026): added `shared` as a second approved `{crg-type}` token alongside `drfloor` (§3.1); VR-02, §7.8, §7.9, §6.2, GR-3, §10 and §14 updated to accept either token. v0.1 (9 Dec 2026): initial draft |
+| Change log | v0.4 (10 Dec 2026): Binding Project Rules alignment. Controller implementation language changed from Go/controller-runtime to **Python (kopf 1.45.x) + Azure SDK for Python with Workload Identity** (Rule 4; §1.1, §6.1, §7.0, §7.1); Rust `kube-rs` named as fallback. CRD-first rationale and REST-API justification stated (Rule 1; §6.2). Runtime-vs-agent Azure access scope stated (Rule 2; §6.3). All Azure/Kubernetes API versions grounded against Microsoft Learn (Rule 3; §7.1a), closing OQ-05 (List Locations `2022-12-01`). Normative manifests now live in the repo under `deploy/` (CRDs with CEL rules, RBAC, kopf peering, samples). v0.3 (10 Dec 2026): K8s CRDs designated primary interaction mode; REST APIs secondary; CRD schema added (§6.1); controller reconcile loop replaces workflow steps (§7); admission webhook validation (§8.1); operator config CRD (§10). Also: triggers expressed as CR operations (§4), `status.phase` on the CR (§5), REST API documented as thin wrapper (§6.2), identities renumbered §6.3, audit adds K8s audit log (§9), `kubectl` examples (Appendix A). v0.2 (10 Dec 2026): added `shared` as a second approved `{crg-type}` token alongside `drfloor` (§3.1); VR-02, §7.8, §7.9, §6.2, GR-3, §10 and §14 updated to accept either token. v0.1 (9 Dec 2026): initial draft |
 
 ---
 
@@ -30,7 +30,7 @@ This document specifies how the Cluster Provisioning Operator (CPO) automaticall
 | Kubernetes API — `CRGPreRegistration` (`capacity.acrme.io/v1alpha1`) | **Primary** | Subscription vending pipeline, CPO trigger controller, GitOps (Flux/Argo), operators via `kubectl` | Yes — the CR `spec` is desired state, `status` is observed state |
 | REST API — `/api/v1/prereg` | **Secondary** | CI/CD without cluster access, portal, admin / break-glass tooling | No — thin wrapper that creates / reads / deletes CRs |
 
-The reconciling component is the `crgpreregistration-controller`, which runs in the `cpo` deployment on the CPO management cluster and uses controller-runtime.
+The reconciling component is the `crgpreregistration-controller`, which runs in the `cpo` deployment on the CPO management cluster. It is written in **Python using the kopf operator framework (1.45.x)** and calls Azure through the Azure SDK for Python authenticated with AKS Workload Identity (v0.4, Rule 4: Python first; Go/controller-runtime is superseded). Rust with `kube-rs` is the documented fallback if a measured performance or memory limit is ever hit; at the expected fleet size (hundreds of CRs, reconcile interval in minutes, I/O-bound on ARM) Python is not the bottleneck. The normative manifests are in the repository under `deploy/` (`deploy/crds/`, `deploy/rbac/`, `deploy/kopf/`, `deploy/samples/`).
 
 It covers:
 
@@ -224,7 +224,7 @@ One state machine runs per `(prodSubId, drfloorCrgId)`, i.e., per `CRGPreRegistr
 | `SHARED` | PR-a applied (sub in `sharingProfile`) | W6 PUT returned 200 and the read-back contains the ID | Zone map recorded (W7) → `PROPAGATION_WAIT` |
 | `PROPAGATION_WAIT` | Waiting for RBAC propagation | Entered with timestamp `propagationStart` | `now − propagationStart ≥ propagationWaitMinutes` (default 60) → `VERIFYING`. If no new UAMI assignment was created in this pass, the wait is skipped (`0`) |
 | `VERIFYING` | Running the verification suite W8 | Timer elapsed | All PR-a…PR-f pass. Then PR-g pass → `ACTIVE_STANDBY`, PR-g fail → `ACTIVE_STANDBY_DEGRADED`. Any PR-a…PR-f fail → `RETRY_BACKOFF` |
-| `RETRY_BACKOFF` | Transient failure | Azure 409/429/5xx, ETag mismatch, verify fail | Exponential backoff `min(baseBackoffSeconds·2^n, maxBackoffSeconds)` ± 20% jitter → re-enter the failed step. `n ≥ maxRetries` → `FAILED` |
+| `RETRY_BACKOFF` | Transient failure | Azure 409/429/5xx, ETag mismatch, verify fail | Bounded exponential backoff with full jitter, `random.uniform(0, min(maxBackoffSeconds, baseBackoffSeconds·2^n))` (normative formula in §7.5) → re-enter the failed step. `n ≥ maxRetries` → `FAILED` |
 | `FAILED` | Retries exhausted | — | Compensation (§8.2) runs. Record stays `FAILED` and raises Sev-2 `PREREG_FAILED`. T8/T10 can reset it to `PENDING` |
 | `ACTIVE_STANDBY` | Fully pre-registered; DR-ready | Verification passed | `DR_EVENT_ACTIVE` for the source region → `IN_USE`. Drift → `PENDING`. Deregister trigger → `DEREGISTER_REQUESTED` |
 | `ACTIVE_STANDBY_DEGRADED` | Shared and RBAC complete, but consumer quota headroom (PR-g) is short | — | PR-g passes on a later reconcile → `ACTIVE_STANDBY` |
@@ -254,7 +254,8 @@ The registration record is a Kubernetes custom resource. This is the **primary**
 | API group / version | `capacity.acrme.io` / `v1alpha1` |
 | Kind / plural / short name | `CRGPreRegistration` / `crgpreregistrations` / `crgprereg` |
 | Scope | **Namespaced**, in `acrme-system` only |
-| Reconciler | `crgpreregistration-controller` in the `cpo` deployment (controller-runtime) |
+| Reconciler | `crgpreregistration-controller` in the `cpo` deployment (Python, kopf 1.45.x) |
+| Manifest | `deploy/crds/crgpreregistrations.capacity.acrme.io.yaml` (requires Kubernetes ≥ 1.29 for CEL `x-kubernetes-validations`) |
 | Subresources | `status` (written by the controller only) |
 | Finalizer | `capacity.acrme.io/prereg-cleanup` — holds deletion until the §8.3 deregistration sequence completes |
 | Admission | `ValidatingAdmissionWebhook` `crgpreregistration.capacity.acrme.io` on CREATE and UPDATE (§8.1) |
@@ -453,7 +454,18 @@ The REST API is retained as the **secondary** interface for callers that cannot 
 
 > **Note:** The REST endpoints are thin wrappers that create, read or delete `CRGPreRegistration` CRs; they hold no state of their own and never call Azure. The Kubernetes API server is the source of truth, and all validation (webhook, §8.1), reconciliation (§7) and audit (§9) apply identically regardless of which interface created the CR. New features are delivered on the CRD first; the REST API may lag and is not required to expose every field.
 
+> **Rule 1 justification (v0.4).** The project manages platform resources CRD-first. The REST API exists only because some callers (CI/CD runners outside the management network, the portal, break-glass tooling) have **no network path or Kubernetes credentials for the management cluster's API server**, and exposing the API server to them would widen its attack surface. That is the technical reason a CRD alone cannot serve them. The REST layer therefore adds no behaviour: every request is translated into the same CR operation shown in the table above.
+
 ### 6.3 Identities and least-privilege roles
+
+**Azure access scope (v0.4, Rule 2).** Two kinds of Azure access must not be confused:
+
+| Who | How Azure is called | Why |
+|-----|---------------------|-----|
+| Deployed runtime components (`crgpreregistration-controller`, admission webhook, trigger controller) | Azure SDK for Python (`azure-identity` `WorkloadIdentityCredential`, `azure-mgmt-compute`, `azure-mgmt-authorization`, `azure-mgmt-resource`) using AKS Workload Identity. The credential reads `AZURE_TENANT_ID`, `AZURE_CLIENT_ID` and `AZURE_FEDERATED_TOKEN_FILE`, which the Workload Identity webhook injects into the pod. No secrets are stored anywhere. | An MCP server is a tooling interface, not a production runtime dependency |
+| Engineers and AI agents doing live checks, investigation or one-off changes | Azure MCP server only | Gives one audited, consistent path for interactive control-plane and data-plane work |
+
+The controller's ServiceAccount (`deploy/rbac/namespace-and-serviceaccounts.yaml`) carries the `azure.workload.identity/client-id` annotation for `id-cpo-prereg`. The client ID is an identifier, not a secret.
 
 | Identity | Type | Role | Scope | Created by |
 |----------|------|------|-------|-----------|
@@ -523,7 +535,7 @@ The REST API is retained as the **secondary** interface for callers that cannot 
 
 ### 7.0 Reconcile model (v0.3)
 
-The registration workflow is implemented as the reconcile function of the `crgpreregistration-controller` (controller-runtime `reconcile.Reconciler` interface: `Reconcile(ctx, req) (ctrl.Result, error)`). The steps W0–W10 below are the **body of that reconcile function**, executed for one `CRGPreRegistration` CR per call. Each call advances `status.phase` by as many states as can be completed without waiting, then returns.
+The registration workflow is implemented as the reconcile function of the `crgpreregistration-controller` (kopf handlers `@kopf.on.create`, `@kopf.on.update`, `@kopf.on.resume` and `@kopf.timer` on `crgpreregistrations.capacity.acrme.io`, all delegating to one `reconcile(spec, status, meta, patch, logger)` function). The steps W0–W10 below are the **body of that reconcile function**, executed for one `CRGPreRegistration` CR per call. Each call advances `status.phase` by as many states as can be completed without waiting, then returns.
 
 ```text
 Reconcile(ctx, req{namespace: acrme-system, name}):
@@ -539,21 +551,21 @@ Reconcile(ctx, req{namespace: acrme-system, name}):
   W3–W5  role assignments (PR-b…PR-e)                  → phase RBAC_GRANTED, condition RbacGranted=True
   W6     sharingProfile RMW (PR-a)                     → phase SHARED, condition SharingProfileActive=True
   W7     zone map (PR-f)                               → phase PROPAGATION_WAIT, status.propagationStart
-  PW     if now − propagationStart < propagationWaitMinutes: return Result{RequeueAfter: remaining}
+  PW     if now − propagationStart < propagationWaitMinutes: raise kopf.TemporaryError(delay=remaining)
   W8–W9  verification + quota headroom                 → ACTIVE_STANDBY | ACTIVE_STANDBY_DEGRADED, Verified/Ready
-  W10    Status().Update(cr) with status.observedGeneration ← metadata.generation,
+  W10    write the kopf `patch.status` object (status subresource) with status.observedGeneration ← metadata.generation,
          emit audit events, release Lease
-  transient error → phase RETRY_BACKOFF, return Result{RequeueAfter: backoff(n)}   # §7.5
-  steady state    → return Result{RequeueAfter: reconcileIntervalMinutes}         # T8
+  transient error → phase RETRY_BACKOFF, raise kopf.TemporaryError(delay=backoff(n))   # §7.5
+  steady state    → return; @kopf.timer(interval=reconcileIntervalMinutes·60) re-enters  # T8
 ```
 
-**Idempotency and deduplication.** The v0.2 per-record idempotency lock is replaced by controller-runtime's standard mechanisms:
+**Idempotency and deduplication.** The v0.2 per-record idempotency lock is replaced by the kopf framework's standard mechanisms:
 
-- **Work-queue deduplication:** the controller's rate-limited work queue holds each CR key at most once, and a key is never processed by two workers at the same time. Bursts of events for the same CR (spec patch, annotation, resync) collapse into one reconcile.
-- **Generation tracking:** `metadata.generation` increases on every `spec` change; the controller writes `status.observedGeneration` only after a reconcile of that generation completes. `generation ≠ observedGeneration` means "spec not yet applied". Status-only updates do not bump `generation` (predicate `GenerationChangedPredicate` plus annotation predicate), so the controller does not re-trigger itself.
+- **Per-object serialisation:** kopf processes events for one object strictly sequentially (one worker per object key) and batches bursts of events that arrive while a handler runs (`settings.batching`), so a CR is never reconciled by two workers at once and spec patch / annotation / resync bursts collapse into one pass.
+- **Generation tracking:** `metadata.generation` increases on every `spec` change; the controller writes `status.observedGeneration` only after a reconcile of that generation completes. `generation ≠ observedGeneration` means "spec not yet applied". Status-only updates do not bump `generation`; the update handler is registered with `field='spec'` (plus an annotation filter for the break-glass annotation), so status writes do not re-trigger the controller.
 - **Level-based design:** every step is safe to repeat (deterministic role-assignment GUIDs, set-semantics RMW), so a crash mid-reconcile simply re-runs from the current `status.phase`.
 
-**Per-CRG lease still required.** Queue deduplication works per CR, but several CRs (different Prod subs) target the **same** CRG `sharingProfile`. The W0 per-CRG lease (§7.4), implemented as a `coordination.k8s.io/v1` `Lease` in `acrme-system`, therefore remains mandatory for W6 and for any other CRG writer. Leader election for the controller (`--leader-elect`, one active replica) is enabled in addition.
+**Per-CRG lease still required.** Queue deduplication works per CR, but several CRs (different Prod subs) target the **same** CRG `sharingProfile`. The W0 per-CRG lease (§7.4), implemented as a `coordination.k8s.io/v1` `Lease` in `acrme-system`, therefore remains mandatory for W6 and for any other CRG writer. Replica coordination for the controller is enabled in addition through kopf **peering** (`KopfPeering` `crgpreregistration-controller` in `acrme-system`, manifest `deploy/kopf/kopfpeering-crd.yaml`, run with `--peering=crgpreregistration-controller --namespace=acrme-system`): only the highest-priority live replica processes events, others pause. Peering is priority-based rather than lease-based, which is why the per-CRG `Lease` above stays mandatory — it, not peering, is the correctness guard for `sharingProfile` writes.
 
 ### 7.1 Step overview
 
@@ -566,12 +578,27 @@ Reconcile(ctx, req{namespace: acrme-system, name}):
 | W4 | Ensure `CRG-AKS-Caller` for `id-cpo-aks` (PR-d) and `CRG-Consumer-Deploy` for the DR cluster deployment identity (PR-c) on the CRG | Provider CRG scope | `PUT {crgId}/providers/Microsoft.Authorization/roleAssignments/{guid}` | UUIDv5(`scope:role:principal`) |
 | W5 | Grant each DR-standby cluster UAMI `Contributor` / `CRG-AKS-Associate` on `rg-capacity-{geo}-{failoverRegion}` (PR-e) | Provider RG scope | `PUT /subscriptions/{platCapSub}/resourceGroups/rg-capacity-…/providers/Microsoft.Authorization/roleAssignments/{guid}` | UUIDv5 |
 | W6 | Read-modify-write `sharingProfile` (PR-a) | Provider CRG | `GET` then `PUT {crgId}?api-version=2024-03-01` with `If-Match` | Set semantics (§7.3) |
-| W7 | Capture the zone mapping (PR-f) | Consumer sub | `GET /subscriptions/{prodSub}/locations?api-version=…` (`availabilityZoneMappings`). Compare with the provider sub's mapping | — |
+| W7 | Capture the zone mapping (PR-f) | Consumer sub | `GET /subscriptions/{prodSub}/locations?api-version=2022-12-01` (`availabilityZoneMappings`). Compare with the provider sub's mapping | — |
 | W8 | Verify (after propagation wait) | ARG + ARM | §7.7 | — |
 | W9 | Quota headroom (PR-g) | QCE | `GET /qce/v1/headroom?sub=&region=&family=` | — |
-| W10 | Persist status (`Status().Update` on the CR status subresource, set `status.observedGeneration`), emit audit events and a Kubernetes Event on the CR, release the lock | K8s API, log sink | — | `metadata.generation` |
+| W10 | Persist status (kopf `patch.status` on the CR status subresource, set `status.observedGeneration`), emit audit events and a Kubernetes Event on the CR, release the lock | K8s API, log sink | — | `metadata.generation` |
 
 All role-assignment PUTs use deterministic GUIDs, so a repeat returns `409 RoleAssignmentExists`. That response is **treated as success** after a GET confirms the same principal, role and scope.
+
+### 7.1a Grounded API versions (v0.4, Rule 3 / Rule 11)
+
+Every Azure and Kubernetes API version used by this design is pinned and was checked against Microsoft Learn on 10 Dec 2026:
+
+| Operation | Pinned version | Source (Microsoft Learn) |
+|-----------|----------------|--------------------------|
+| CRG `sharingProfile` GET/PUT (W6, §8.3) | `Microsoft.Compute/capacityReservationGroups` `2024-03-01` | *Share a Capacity Reservation Group* — learn.microsoft.com/azure/virtual-machines/capacity-reservation-group-share |
+| Role assignment PUT/GET/DELETE (W3–W5, §8.3) | `Microsoft.Authorization/roleAssignments` `2022-04-01` (first stable version that supports `principalType`, which is required to avoid replication-delay failures for new managed identities) | *Assign Azure roles using the REST API* — learn.microsoft.com/azure/role-based-access-control/role-assignments-rest |
+| Zone mapping (W7) | `Subscriptions – List Locations` `2022-12-01` (`availabilityZoneMappings`) | *What are availability zones?* — learn.microsoft.com/azure/reliability/availability-zones-overview |
+| Workload Identity credential | `azure-identity` `WorkloadIdentityCredential` (env `AZURE_TENANT_ID`, `AZURE_CLIENT_ID`, `AZURE_FEDERATED_TOKEN_FILE`) | learn.microsoft.com/python/api/azure-identity/azure.identity.workloadidentitycredential |
+| CRDs | `apiextensions.k8s.io/v1` with `x-kubernetes-validations` (CEL), Kubernetes ≥ 1.29 | Kubernetes CRD validation rules. AKS supported versions in Dec 2026 are 1.35–1.37 (learn.microsoft.com/azure/aks/supported-kubernetes-versions) |
+| Lock | `coordination.k8s.io/v1` `Lease` | Kubernetes core API (stable) |
+
+When an SDK is used instead of raw REST, the SDK client must be constructed with the pinned `api_version` above, or the SDK release must be bounded in `pyproject.toml` so that its default matches. The controller's `pyproject.toml` will declare bounded ranges (for example `kopf>=1.45,<1.46` and `azure-identity>=1.27,<2`).
 
 ### 7.2 W3–W5 role assignment request (example)
 
@@ -660,6 +687,8 @@ Example PUT body (from [S1]):
 | 5xx | Transient | Backoff |
 | Defaults | — | `baseBackoffSeconds 15`, `maxBackoffSeconds 900`, `maxRetries 8` |
 
+**Backoff formula (normative, v0.4, Rule 12).** `delay(n) = random.uniform(0, min(maxBackoffSeconds, baseBackoffSeconds · 2^n))` ("full jitter"), where `n` is the 0-based retry count. A `Retry-After` header overrides the computed delay but is capped at `maxBackoffSeconds`. After `maxRetries` the CR moves to `FAILED`, with the last Azure error code, the HTTP status, the operation and the correlation ID recorded in `status.conditions[].message` and the audit event. In kopf this is `raise kopf.TemporaryError(msg, delay=delay(n))`; the retry count is persisted in `status.retries` (§6.1 schema) so it survives restarts. Unrecoverable failures use `kopf.PermanentError`. A CLI or one-shot job (for example `cpoctl`) exits non-zero on unrecoverable failure.
+
 ### 7.6 Zone mapping (W7)
 
 1. Call `GET /subscriptions/{sub}/locations` for both the provider sub and the Prod sub. Read `availabilityZoneMappings[] {logicalZone, physicalZone}` for `failoverRegion`.
@@ -682,7 +711,7 @@ Example PUT body (from [S1]):
 
 ### 7.8 Reconciliation (T8)
 
-In v0.3, per-CR periodic reconciliation is the controller's `RequeueAfter: reconcileIntervalMinutes` (§7.0) plus the informer resync. The fleet-wide sweep below runs in the trigger controller; where it says "create PENDING" it **creates a `CRGPreRegistration` CR**, and "phase ← PENDING" is a status update by the registration controller.
+In v0.3, per-CR periodic reconciliation is the controller's `@kopf.timer` at `reconcileIntervalMinutes` (§7.0) plus kopf's `@kopf.on.resume` on restart. The fleet-wide sweep below runs in the trigger controller; where it says "create PENDING" it **creates a `CRGPreRegistration` CR**, and "phase ← PENDING" is a status update by the registration controller.
 
 ```text
 every reconcileIntervalMinutes:
@@ -893,7 +922,7 @@ preRegistration:
   audit: { workspace: law-platform-capacity, table: CpoPreRegAudit_CL, auditRetentionDays: 400, immutableExport: true }
 ```
 
-**Delivery as a first-class API object (v0.3).** The operator-level `preRegistration:` block above may be delivered as a cluster-scoped singleton `CRGPreRegistrationOperatorConfig` custom resource (`capacity.acrme.io/v1alpha1`, name `default`) instead of a static ConfigMap or Helm value. This keeps configuration a versioned, validated, audited API object (K8s audit log, AL-5), lets GitOps manage it alongside the `CRGPreRegistration` CRs, and lets the controller react to changes without a restart. A change to its `spec` bumps `policyVersion` and triggers T9. The field names and defaults are identical to the YAML block; a ConfigMap remains acceptable for bootstrap, and if both exist the CR takes precedence.
+**Delivery as a first-class API object (v0.3).** The operator-level `preRegistration:` block above may be delivered as a cluster-scoped singleton `CRGPreRegistrationOperatorConfig` custom resource (`capacity.acrme.io/v1alpha1`, name `default`) instead of a static ConfigMap or Helm value. This keeps configuration a versioned, validated, audited API object (K8s audit log, AL-5), lets GitOps manage it alongside the `CRGPreRegistration` CRs, and lets the controller react to changes without a restart. A change to its `spec` bumps `policyVersion` and triggers T9. The normative manifest, including every default above and CEL rules (`consumerWarnThreshold < hardConsumerLimit`, `baseBackoffSeconds ≤ maxBackoffSeconds`, `renewSeconds < lockTtlSeconds`, name must be `default`), is `deploy/crds/crgpreregistrationoperatorconfigs.capacity.acrme.io.yaml`. The sample is `deploy/samples/operatorconfig-default.yaml`. The field names and defaults are identical to the YAML block; a ConfigMap remains acceptable for bootstrap, and if both exist the CR takes precedence.
 
 ```yaml
 apiVersion: capacity.acrme.io/v1alpha1
@@ -929,6 +958,7 @@ status:
 | CVAL drill | GAP-19 gate | Prod registration untouched. Prod association blocked by drill gate |
 | Chaos | Kill the reconciler mid-PUT, lease expiry, ARM throttling | No lost consumers (read-back), no duplicate grants, convergence within 2 reconcile intervals |
 | Audit | Event completeness | Every Activity Log write has a CPO event (AL-D1 zero false negatives in test) |
+| Manifest (v0.4, Rule 10) | CRDs, RBAC, samples in `deploy/` | Offline: `pytest deploy/tests` emulates admission (defaults, OpenAPI schema, every CEL rule, immutability, both CRG tokens, RBAC table). Authoritative check on a ≥ 1.29 cluster: `kubectl apply --dry-run=server -f deploy/crds -f deploy/samples` |
 
 ---
 
@@ -962,7 +992,7 @@ status:
 | OQ-02 | Minimum custom role for the cluster UAMI instead of `Contributor` | R1 test. Default stays `Contributor` (Microsoft-documented) |
 | OQ-03 | Is ABAC-constrained role-assignment delegation enabled in the tenant? | IAM team |
 | OQ-04 | Do Prod and DR-standby clusters use the same deployment identity for PR-c, or does each domain have its own? | CPO team |
-| OQ-05 | Exact `Subscriptions – List Locations` API version exposing `availabilityZoneMappings` | Verify against the ARM REST reference in R0 |
+| OQ-05 | ~~Exact `Subscriptions – List Locations` API version exposing `availabilityZoneMappings`~~ | **Closed v0.4:** `2022-12-01` (Microsoft Learn, *What are availability zones?*, §7.1a) |
 | OQ-06 | Treatment of 2-region geos and ME cross-geo DR (Switzerland North default, GAP-05): the failover CRG is in another geo; same flow, but `geo` in the RG name differs | Catalogue resolves by failover region. Verify data-residency approval per domain |
 
 ---

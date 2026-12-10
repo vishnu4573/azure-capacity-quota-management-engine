@@ -1,0 +1,15 @@
+# Operator-level configuration singleton (design §10). Omitted keys take the CRD defaults, which equal §10.
+apiVersion: capacity.acrme.io/v1alpha1
+kind: CRGPreRegistrationOperatorConfig
+metadata:
+  name: default
+spec:
+  preRegistration:
+    enabled: true
+    sharedPoolCrgType: shared
+    reconcileIntervalMinutes: 60
+    propagationWaitMinutes: 60
+    onboardingGateTimeoutMinutes: 120   # G1 timeout; G1 never blocks Prod cluster readiness
+    retries: {baseBackoffSeconds: 15, maxBackoffSeconds: 900, maxRetries: 8, maxEtagConflicts: 5}
+    lock: {lockTtlSeconds: 120, renewSeconds: 30}
+    consumers: {consumerWarnThreshold: 90, hardConsumerLimit: 100}

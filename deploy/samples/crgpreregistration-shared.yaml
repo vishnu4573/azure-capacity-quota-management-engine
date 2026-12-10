@@ -1,0 +1,29 @@
+# Prod subscription pre-registered on the `shared` capacity pool CRG in its failover region (preferred token, §3.1).
+# IDs are placeholders (all-zero / example GUIDs); replace them before applying.
+apiVersion: capacity.acrme.io/v1alpha1
+kind: CRGPreRegistration
+metadata:
+  name: prereg-wms-prod-eus2-01--crg-us-cus-shared-wms
+  namespace: acrme-system
+  labels: {domain-group: wms, home-region: eastus2, failover-region: centralus}
+spec:
+  prodSubscriptionId: "00000000-0000-0000-0000-000000000000"
+  prodSubscriptionAlias: sub-plat-compute-wms-prod-eus2-01
+  sharedPoolCrgId: /subscriptions/11111111-1111-1111-1111-111111111111/resourceGroups/rg-capacity-us-centralus/providers/Microsoft.Compute/capacityReservationGroups/crg-us-cus-shared-wms
+  crgOrdinal: 1
+  domainGroup: wms
+  homeRegion: eastus2
+  failoverRegion: centralus
+  zoneMapping: {mode: Auto}
+  consumerRoles:
+    - role: ClusterUami
+      clusterId: /subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-aks-wms-dr/providers/Microsoft.ContainerService/managedClusters/aks-wms-dr-0
+      principalId: "22222222-2222-2222-2222-222222222222"
+      roleDefinition: Contributor
+    - role: DeploymentIdentity
+      principalId: "33333333-3333-3333-3333-333333333333"
+      roleDefinition: CRG-Consumer-Deploy
+    - role: AksCaller
+      principalId: "44444444-4444-4444-4444-444444444444"
+      roleDefinition: CRG-AKS-Caller
+  desiredState: Registered

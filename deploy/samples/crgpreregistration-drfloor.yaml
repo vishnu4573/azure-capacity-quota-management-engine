@@ -1,0 +1,20 @@
+# Same flow on a CRG that still uses the `drfloor` token (remains valid, §3.1). ME cross-geo DR example:
+# home uaenorth, failover switzerlandnorth (OQ-06); the CRG takes the Switzerland North geo code (eu) while
+# its cost is attributed to Middle East (architecture §10.1). IDs are placeholders.
+apiVersion: capacity.acrme.io/v1alpha1
+kind: CRGPreRegistration
+metadata:
+  name: prereg-genai-prod-uaen-01--crg-eu-swn-drfloor-genai
+  namespace: acrme-system
+  labels: {domain-group: genai, home-region: uaenorth, failover-region: switzerlandnorth}
+spec:
+  prodSubscriptionId: "55555555-5555-5555-5555-555555555555"
+  prodSubscriptionAlias: sub-plat-compute-genai-prod-uaen-01
+  sharedPoolCrgId: /subscriptions/11111111-1111-1111-1111-111111111111/resourceGroups/rg-capacity-eu-switzerlandnorth/providers/Microsoft.Compute/capacityReservationGroups/crg-eu-swn-drfloor-genai
+  domainGroup: genai
+  homeRegion: uaenorth
+  failoverRegion: switzerlandnorth
+  consumerRoles:
+    - role: AksCaller
+      principalId: "44444444-4444-4444-4444-444444444444"
+      roleDefinition: CRG-AKS-Caller

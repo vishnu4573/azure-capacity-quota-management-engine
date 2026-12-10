@@ -1,0 +1,46 @@
+# Local documentation site for ACRME. Build and serve it through tools/docs_site.py, which stages the
+# curated pages listed in its SOURCES into .docs-build/ first. nav paths equal the SOURCES paths
+# (repository-relative), except the home page, which is staged as index.md.
+[project]
+site_name = "ACRME Documentation"
+site_description = "Azure Capacity & Quota Management Engine: CRG Phase 2 architecture, GAP-17 pre-registration, cost model"
+repo_url = "https://github.com/vishnu4573/azure-capacity-quota-management-engine"
+repo_name = "azure-capacity-quota-management-engine"
+docs_dir = ".docs-build"
+site_dir = "site"
+dev_addr = "127.0.0.1:8000"
+nav = [
+  { Home = "index.md" },
+  { "Architecture" = "docs/architecture/azure_crg_phase2_architecture.md" },
+  { "GAP-17 pre-registration" = [
+    { "Engineering design" = "docs/design/gap17_cpo_drfloor_preregistration_design.md" },
+    { "End-User Guide" = "docs/design/gap17-end-user-guide.md" },
+    { "Maintainer's Guide" = "docs/design/gap17-maintainer-guide.md" },
+    { "Kubernetes manifests" = "deploy/README.md" },
+  ] },
+  { "Cost model" = [
+    { "Overview" = "cost-model/README.md" },
+    { "End-User Guide" = "cost-model/docs/end-user-guide.md" },
+    { "Maintainer's Guide" = "cost-model/docs/maintainer-guide.md" },
+    { "Cost summary" = "cost-model/output/azure_crg_cost_summary.md" },
+  ] },
+  { "Research" = [
+    { "Capacity reservation research" = "docs/research/azure_capacity_reservation_research.md" },
+    { "Costing supplement" = "docs/research/azure_capacity_reservation_costing_supplement.md" },
+  ] },
+  { "Diagrams" = "docs/diagrams/index.md" },
+  { "Contributing" = [
+    { "Local docs setup" = "docs/zensical-local-setup.md" },
+    { "Binding rules audit" = "docs/binding-rules-audit.md" },
+  ] },
+]
+
+[project.theme]
+features = [
+  "navigation.sections",
+  "navigation.top",
+  "navigation.footer",
+  "search.highlight",
+  "content.code.copy",
+  "toc.follow",
+]

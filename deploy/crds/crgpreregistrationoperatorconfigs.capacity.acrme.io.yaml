@@ -1,0 +1,153 @@
+# CRGPreRegistrationOperatorConfig — cluster-scoped singleton `default` carrying the §10 preRegistration block.
+# Field names and defaults are identical to design doc §10. Requires Kubernetes >= 1.29 (CEL validation rules).
+apiVersion: apiextensions.k8s.io/v1
+kind: CustomResourceDefinition
+metadata:
+  name: crgpreregistrationoperatorconfigs.capacity.acrme.io
+  labels:
+    app.kubernetes.io/part-of: acrme
+    app.kubernetes.io/component: cpo-prereg
+spec:
+  group: capacity.acrme.io
+  scope: Cluster
+  names:
+    kind: CRGPreRegistrationOperatorConfig
+    listKind: CRGPreRegistrationOperatorConfigList
+    plural: crgpreregistrationoperatorconfigs
+    singular: crgpreregistrationoperatorconfig
+    categories: [acrme]
+  versions:
+    - name: v1alpha1
+      served: true
+      storage: true
+      subresources:
+        status: {}
+      additionalPrinterColumns:
+        - {name: Enabled, type: boolean, jsonPath: .spec.preRegistration.enabled}
+        - {name: CrgType, type: string, jsonPath: .spec.preRegistration.sharedPoolCrgType}
+        - {name: Policy, type: string, jsonPath: .status.policyVersion}
+      schema:
+        openAPIV3Schema:
+          type: object
+          required: [spec]
+          x-kubernetes-validations:
+            - rule: self.metadata.name == 'default'
+              message: CRGPreRegistrationOperatorConfig is a singleton and must be named 'default'
+          properties:
+            apiVersion: {type: string}
+            kind: {type: string}
+            metadata: {type: object}
+            spec:
+              type: object
+              required: [preRegistration]
+              properties:
+                preRegistration:
+                  type: object
+                  x-kubernetes-validations:
+                    - rule: self.consumers.consumerWarnThreshold < self.consumers.hardConsumerLimit
+                      message: consumerWarnThreshold must be below hardConsumerLimit
+                    - rule: self.retries.baseBackoffSeconds <= self.retries.maxBackoffSeconds
+                      message: baseBackoffSeconds must not exceed maxBackoffSeconds
+                    - rule: self.lock.renewSeconds < self.lock.lockTtlSeconds
+                      message: renewSeconds must be below lockTtlSeconds
+                  properties:
+                    enabled: {type: boolean, default: true}
+                    sharedPoolCrgType:
+                      description: "`shared` is preferred; `drfloor` remains valid (§3.1)."
+                      type: string
+                      enum: [shared, drfloor]
+                      default: shared
+                    featureFlag: {type: string, default: crg-sharing-preview}
+                    reconcileIntervalMinutes: {type: integer, minimum: 5, default: 60}
+                    propagationWaitMinutes:
+                      description: MS Learn — AKS managed-identity role propagation can take up to 60 minutes.
+                      type: integer
+                      minimum: 0
+                      default: 60
+                    onboardingGateTimeoutMinutes:
+                      description: Gate G1 timeout. G1 is non-blocking — it never blocks Prod cluster readiness.
+                      type: integer
+                      minimum: 1
+                      default: 120
+                    missingPreRegGraceMinutes: {type: integer, minimum: 0, default: 180}
+                    retries:
+                      type: object
+                      default: {}
+                      properties:
+                        baseBackoffSeconds: {type: integer, minimum: 1, default: 15}
+                        maxBackoffSeconds: {type: integer, minimum: 1, default: 900}
+                        maxRetries: {type: integer, minimum: 0, maximum: 50, default: 8}
+                        maxEtagConflicts: {type: integer, minimum: 1, default: 5}
+                    lock:
+                      type: object
+                      default: {}
+                      properties:
+                        lockTtlSeconds: {type: integer, minimum: 10, default: 120}
+                        renewSeconds: {type: integer, minimum: 1, default: 30}
+                    batching:
+                      type: object
+                      default: {}
+                      properties:
+                        maxConsumersPerBatch: {type: integer, minimum: 1, maximum: 100, default: 20}
+                    consumers:
+                      type: object
+                      default: {}
+                      properties:
+                        consumerWarnThreshold: {type: integer, minimum: 1, maximum: 100, default: 90}
+                        hardConsumerLimit: {type: integer, minimum: 1, maximum: 100, default: 100}
+                    rollbackMode:
+                      type: string
+                      enum: [retain-safe, full]
+                      default: retain-safe
+                    allowEmptySharingProfile: {type: boolean, default: false}
+                    orphanAutoRemove: {type: boolean, default: false}
+                    uamiRole:
+                      type: string
+                      enum: [Contributor, CRG-AKS-Associate]
+                      default: Contributor
+                    syntheticProbe:
+                      type: object
+                      default: {}
+                      properties:
+                        enabled: {type: boolean, default: false}
+                        intervalDays: {type: integer, minimum: 1, default: 30}
+                    freezeOnAcrmeStates:
+                      type: array
+                      items:
+                        type: string
+                        enum: [STEADY_STATE, DR_DECLARATION_PENDING, DR_EVENT_ACTIVE, FAILBACK_PENDING, INCIDENT_HOLD]
+                      default: [INCIDENT_HOLD]
+                    verifyOnlyOnAcrmeStates:
+                      type: array
+                      items:
+                        type: string
+                        enum: [STEADY_STATE, DR_DECLARATION_PENDING, DR_EVENT_ACTIVE, FAILBACK_PENDING, INCIDENT_HOLD]
+                      default: [DR_EVENT_ACTIVE, FAILBACK_PENDING]
+                    audit:
+                      type: object
+                      default: {}
+                      properties:
+                        workspace: {type: string, default: law-platform-capacity}
+                        table: {type: string, default: CpoPreRegAudit_CL}
+                        auditRetentionDays: {type: integer, minimum: 30, default: 400}
+                        immutableExport: {type: boolean, default: true}
+            status:
+              type: object
+              properties:
+                observedGeneration: {type: integer}
+                policyVersion: {type: string}
+                conditions:
+                  type: array
+                  x-kubernetes-list-type: map
+                  x-kubernetes-list-map-keys: [type]
+                  items:
+                    type: object
+                    required: [type, status]
+                    properties:
+                      type: {type: string}
+                      status:
+                        type: string
+                        enum: ["True", "False", "Unknown"]
+                      reason: {type: string}
+                      message: {type: string}
+                      lastTransitionTime: {type: string, format: date-time}
