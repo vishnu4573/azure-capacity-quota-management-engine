@@ -13,7 +13,7 @@ date: "December 2026"
 | Owner | Central Platform Engineering (CRG owner) — CPO team |
 | Consumers | Cloud Ops, QCE team, Security/IAM, DR program, domain platform leads |
 | Date | 10 December 2026 |
-| Change log | v0.4 (10 Dec 2026): Binding Project Rules alignment. Controller implementation language changed from Go/controller-runtime to **Python (kopf 1.45.x) + Azure SDK for Python with Workload Identity** (Rule 4; §1.1, §6.1, §7.0, §7.1); Rust `kube-rs` named as fallback. CRD-first rationale and REST-API justification stated (Rule 1; §6.2). Runtime-vs-agent Azure access scope stated (Rule 2; §6.3). All Azure/Kubernetes API versions grounded against Microsoft Learn (Rule 3; §7.1a), closing OQ-05 (List Locations `2022-12-01`). Normative manifests now live in the repo under `deploy/` (CRDs with CEL rules, RBAC, kopf peering, samples). v0.3 (10 Dec 2026): K8s CRDs designated primary interaction mode; REST APIs secondary; CRD schema added (§6.1); controller reconcile loop replaces workflow steps (§7); admission webhook validation (§8.1); operator config CRD (§10). Also: triggers expressed as CR operations (§4), `status.phase` on the CR (§5), REST API documented as thin wrapper (§6.2), identities renumbered §6.3, audit adds K8s audit log (§9), `kubectl` examples (Appendix A). v0.2 (10 Dec 2026): added `shared` as a second approved `{crg-type}` token alongside `drfloor` (§3.1); VR-02, §7.8, §7.9, §6.2, GR-3, §10 and §14 updated to accept either token. v0.1 (9 Dec 2026): initial draft |
+| Change log | v0.4 (10 Dec 2026): Binding Project Rules alignment. Controller implementation language changed from Go/controller-runtime to **Python (kopf 1.45.x) + Azure SDK for Python with Workload Identity** (Rule 4; §1.1, §6.1, §7.0, §7.1); Rust `kube-rs` named as fallback. CRD-first rationale and REST-API justification stated (Rule 1; §6.2). Runtime-vs-agent Azure access scope stated (Rule 2; §6.3). All Azure/Kubernetes API versions grounded against Microsoft Learn (Rule 3; §7.1a), closing OQ-05 (List Locations `2022-12-01`). Normative manifests now live in the repo under `deploy/` (CRDs with CEL rules, RBAC, kopf peering, samples). Test-suite sync (`deploy/tests/gap17/`): `consumerRoles[].principalId` gets `minLength: 1` (OQ-04) and two informational, non-blocking condition types are added, `DataResidencyApprovalRequired` (OQ-06) and `SharedIdentityWarning` (OQ-04) (§6.1). v0.3 (10 Dec 2026): K8s CRDs designated primary interaction mode; REST APIs secondary; CRD schema added (§6.1); controller reconcile loop replaces workflow steps (§7); admission webhook validation (§8.1); operator config CRD (§10). Also: triggers expressed as CR operations (§4), `status.phase` on the CR (§5), REST API documented as thin wrapper (§6.2), identities renumbered §6.3, audit adds K8s audit log (§9), `kubectl` examples (Appendix A). v0.2 (10 Dec 2026): added `shared` as a second approved `{crg-type}` token alongside `drfloor` (§3.1); VR-02, §7.8, §7.9, §6.2, GR-3, §10 and §14 updated to accept either token. v0.1 (9 Dec 2026): initial draft |
 
 ---
 
@@ -320,7 +320,7 @@ spec:
                     required: [ role, principalId ]
                     properties:
                       role:        { type: string, enum: [ ClusterUami, DeploymentIdentity, AksCaller ] }
-                      principalId: { type: string }
+                      principalId: { type: string, minLength: 1 }        # v0.4: empty principalId rejected at admission (OQ-04)
                       clusterId:   { type: string }                     # for ClusterUami: DR-standby cluster (tag resource-role=dr-standby)
                       roleDefinition: { type: string }                  # Contributor | CRG-AKS-Associate | CRG-Consumer-Deploy | CRG-AKS-Caller
                 desiredState: { type: string, enum: [ Registered, Deregistered ], default: Registered }
@@ -338,7 +338,8 @@ spec:
                     type: object
                     required: [ type, status ]
                     properties:
-                      type:   { type: string, enum: [ Ready, RbacGranted, SharingProfileActive, Verified ] }
+                      type:   { type: string, enum: [ Ready, RbacGranted, SharingProfileActive, Verified,
+                                                      DataResidencyApprovalRequired, SharedIdentityWarning ] }
                       status: { type: string, enum: [ "True", "False", "Unknown" ] }
                       reason: { type: string }
                       message: { type: string }
@@ -370,6 +371,8 @@ spec:
 | `SharingProfileActive` | PR-a: the Prod sub ID is in the CRG `sharingProfile` (read-back / ARG confirmed) | `SHARED` onwards |
 | `Verified` | W8 verification of PR-a…PR-f passed after the propagation wait | `ACTIVE_STANDBY`, `ACTIVE_STANDBY_DEGRADED`, `IN_USE` |
 | `Ready` | `Verified=True` and phase ∈ {`ACTIVE_STANDBY`, `ACTIVE_STANDBY_DEGRADED`, `IN_USE`}. `reason: Degraded` when PR-g fails | Gate G1 reads this condition |
+| `DataResidencyApprovalRequired` | Informational (OQ-06). The failover CRG is outside the home region's data-residency boundary (e.g. ME → `switzerlandnorth`). A per-domain approval must be on record. **Never blocks** registration or changes `status.phase` | Any phase from `RBAC_GRANTED` |
+| `SharedIdentityWarning` | Informational (OQ-04). The `DeploymentIdentity` principal is also used by another domain group. Valid configuration; **never blocks** or changes `status.phase` | Any phase |
 
 **Example CR (spec as submitted; status as written by the controller):**
 

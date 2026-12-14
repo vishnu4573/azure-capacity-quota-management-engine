@@ -115,6 +115,7 @@ spec:
                         enum: [ClusterUami, DeploymentIdentity, AksCaller]
                       principalId:
                         type: string
+                        minLength: 1
                         maxLength: 64
                       clusterId:
                         type: string
@@ -145,7 +146,8 @@ spec:
                     properties:
                       type:
                         type: string
-                        enum: [Ready, RbacGranted, SharingProfileActive, Verified]
+                        enum: [Ready, RbacGranted, SharingProfileActive, Verified, DataResidencyApprovalRequired,
+                               SharedIdentityWarning]
                       status:
                         type: string
                         enum: ["True", "False", "Unknown"]

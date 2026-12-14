@@ -126,7 +126,9 @@ Errors you may see at admission time:
 | `IN_USE` | A DR event is active for the home region |
 | `DEREGISTER_REQUESTED` / `DEREGISTER_HELD` / `DEREGISTERING` / `DEREGISTERED` | Removal in progress or complete. `HELD` means VMs from the subscription still use the CRG |
 
-Conditions: `RbacGranted`, `SharingProfileActive`, `Verified`, `Ready`. Gate G1 reads `Ready`.
+Conditions: `RbacGranted`, `SharingProfileActive`, `Verified`, `Ready`. Gate G1 reads `Ready`. Two informational
+conditions never block: `DataResidencyApprovalRequired` (cross-geo failover CRG, OQ-06) and `SharedIdentityWarning`
+(one deployment identity used by several domains, OQ-04).
 
 ```bash
 kubectl describe crgprereg prereg-wms-prod-eus2-01--crg-us-cus-shared-wms -n acrme-system

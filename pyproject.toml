@@ -1,0 +1,19 @@
+# Repository-level pytest and mypy configuration for code outside cost-model/ (deploy/tests, tools/).
+# cost-model/ is a separate package with its own pyproject.toml; run its suite from that directory.
+# Ruff is configured in ruff.toml (it takes precedence over this file).
+
+[tool.pytest.ini_options]
+minversion = "8.0"
+testpaths = ["deploy/tests", "tools/tests"]
+addopts = "-ra --strict-markers"
+# Both markers are skipped by default; deploy/tests/conftest.py adds the opt-in flags.
+markers = [
+    "integration: needs a live Kubernetes API server (enable with --integration)",
+    "azure_live: needs Azure credentials and a sandbox subscription (enable with --azure-live)",
+]
+
+[tool.mypy]
+python_version = "3.11"
+strict = true
+# deploy/tests/gap17 reuses the region catalogue from the cost-model package (single source of truth).
+mypy_path = "cost-model/src"
