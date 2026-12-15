@@ -55,6 +55,8 @@ SOURCES: Final[tuple[str, ...]] = (
     "deploy/README.md",
     "docs/design/gap17-sandbox-end-user-guide.md",
     "docs/design/gap17-sandbox-maintainer-guide.md",
+    "docs/design/gap17-sandbox-landing-zone-end-user-guide.md",
+    "docs/design/gap17-sandbox-landing-zone-maintainer-guide.md",
     # Cost model
     "cost-model/README.md",
     "cost-model/docs/end-user-guide.md",

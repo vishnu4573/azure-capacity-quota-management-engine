@@ -55,6 +55,10 @@ skipped and OQ-04 stays INCONCLUSIVE.
 
 ### 2.2 Azure permissions for the identity that runs the suite
 
+> **No subscriptions yet?** Run the landing-zone script first: it creates (or adopts) the provider and
+> consumer subscriptions, registers resource providers, grants the roles below and writes `sandbox.toml`.
+> See the [Sandbox landing zone: End-User Guide](gap17-sandbox-landing-zone-end-user-guide.md).
+
 | Scope | Minimum | Used for |
 |---|---|---|
 | Provider (capacity) subscription | **Owner**, or Contributor + **User Access Administrator** | resource group, CRG, reservation, identities; custom role definitions (subscription-level object, assignable only to the run's resource group); role assignments; provider registration |

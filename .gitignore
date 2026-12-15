@@ -15,3 +15,6 @@ site/
 # GAP-17 sandbox suite: per-run evidence (may contain kubeconfig until teardown) and the local config
 .sandbox-runs/
 deploy/sandbox/sandbox.toml
+
+deploy/sandbox/landing-zone.toml
+deploy/sandbox/sandbox.toml.bak-*

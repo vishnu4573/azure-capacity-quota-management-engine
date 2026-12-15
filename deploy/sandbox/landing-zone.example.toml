@@ -1,0 +1,62 @@
+# ACRME GAP-17 sandbox landing zone. Copy to deploy/sandbox/landing-zone.toml (git-ignored) and edit.
+# Run once BEFORE deploy/sandbox/sandbox-suite.sh:
+#   deploy/sandbox/sandbox-landing-zone.sh --dry-run     # plan only, no Azure calls
+#   deploy/sandbox/sandbox-landing-zone.sh               # create/adopt + write deploy/sandbox/sandbox.toml
+# No secrets belong in this file: authentication is DefaultAzureCredential (az login / Workload Identity).
+
+[landing_zone]
+name_suffix = "vr01"                       # 2-12 lowercase letters/digits; alias = acrme-sbx-<role>-<suffix>
+runs_dir = ".sandbox-runs"                 # ledger: <runs_dir>/landing-zone-<suffix>/state.json
+sandbox_config = "deploy/sandbox/sandbox.toml"
+poll_timeout_seconds = 1800
+
+[billing]
+# Required only when a subscription is CREATED (no existing_subscription_id). Pick the scope for your agreement:
+#   MCA: /providers/Microsoft.Billing/billingAccounts/<acct>/billingProfiles/<profile>/invoiceSections/<section>
+#   EA:  /providers/Microsoft.Billing/billingAccounts/<acct>/enrollmentAccounts/<enrollmentAccount>
+#   MPA: /providers/Microsoft.Billing/billingAccounts/<acct>/customers/<customer>
+# billing_scope = "/providers/Microsoft.Billing/billingAccounts/<acct>/billingProfiles/<p>/invoiceSections/<s>"
+workload = "DevTest"                       # Production | DevTest
+
+[governance]
+# management_group_id = "mg-acrme-sandbox" # optional; group ID (name), not the full path
+# subscription_owner_id = "<object-id>"    # optional; alias create only
+tags = { costCenter = "acrme-sandbox", owner = "platform-team" }
+
+[providers]
+extra = []                                 # e.g. ["Microsoft.Quota"]; Compute + ManagedIdentity always registered
+
+[provider]
+enabled = true                             # cannot be disabled
+# existing_subscription_id = "<guid>"      # set to ADOPT instead of create (no billing rights needed)
+display_name = "ACRME Sandbox Provider"
+
+[consumer]
+enabled = true                             # second subscription for CRG sharing tests
+# existing_subscription_id = "<guid>"
+display_name = "ACRME Sandbox Consumer"
+
+[runner]
+# principal_id = "<object-id>"             # who runs sandbox-suite.sh; omit to skip role assignments
+principal_type = "User"                    # User | ServicePrincipal | Group
+role_model = "owner"                       # owner | contributor_uaa
+
+[ci]
+enabled = false                            # true: create a UAMI + GitHub OIDC federated credential (no secrets)
+resource_group = "rg-acrme-sbx-ci"
+identity_name = "id-acrme-sbx-ci"
+issuer = "https://token.actions.githubusercontent.com"
+subject = "repo:vishnu4573/azure-capacity-quota-management-engine:environment:sandbox"
+audience = "api://AzureADTokenExchange"
+
+[sandbox]                                  # copied into sandbox.toml; used for the quota/SKU pre-check (warn only)
+location = "eastus2"
+zone = "1"
+sku = "Standard_D2s_v5"
+capacity = 1
+create_aks = false
+
+[retry]
+base_seconds = 2
+max_backoff_seconds = 60
+max_attempts = 6

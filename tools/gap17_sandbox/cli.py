@@ -17,6 +17,7 @@ from pathlib import Path
 from types import FrameType
 from typing import Any
 
+from gap17_sandbox import landing_zone
 from gap17_sandbox.bootstrap import describe_plan, run_bootstrap
 from gap17_sandbox.config import RUN_ID_RE, SandboxConfig, new_run_id, parse_config
 from gap17_sandbox.context import Context
@@ -208,6 +209,8 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--keep", action="store_true", help="skip teardown (debugging); run teardown yourself later")
     p.add_argument("--dry-run", action="store_true", help="print the whole plan; no calls")
     p.set_defaults(func=cmd_all)
+
+    landing_zone.register(sub)
     return parser
 
 
