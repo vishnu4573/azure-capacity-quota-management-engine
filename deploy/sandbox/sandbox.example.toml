@@ -1,0 +1,34 @@
+# GAP-17 sandbox suite configuration. Copy to deploy/sandbox/sandbox.toml (git-ignored) and fill in.
+# Identifiers only: never put credentials here. Authentication is DefaultAzureCredential
+# (`az login` on a workstation, Workload Identity / OIDC federation in CI).
+
+[sandbox]
+run_prefix = "sbx"          # 2-6 lowercase chars; run id = <prefix><yymmddHHMM><4 hex>
+ttl_hours = 8               # written to the `expires-at` tag; `sweep` without --run-id only removes expired runs
+runs_dir = ".sandbox-runs"  # one sub-directory per run (never reused); git-ignored
+
+[azure]
+# Sandbox platform-capacity (CRG provider) subscription. Required.
+provider_subscription_id = "00000000-0000-0000-0000-000000000000"
+# Sandbox consumer (Prod-like) subscription. Optional: empty = skip the sharing step.
+# Must differ from the provider subscription; your identity needs share/action in it (Owner covers that).
+consumer_subscription_id = ""
+location = "eastus2"        # any region with quota for `sku`; regions are not tied to an environment
+zone = ""                   # "1" | "2" | "3" for a zonal reservation, empty = regional
+sku = "Standard_D2s_v5"     # small SKU: the reservation bills like a running VM
+capacity = 1                # 1-10 (guard rail)
+allow_writes = true         # OQ-01: also send a stale If-Match (tags-only update, expects 412)
+probe_abac = true           # OQ-03: try the ABAC-conditioned role assignment, record the outcome
+create_aks = false          # OQ-02 end-to-end: AKS + CRG-associated node pool. Expensive and slow (20-40 min)
+poll_timeout_seconds = 1800 # long-running-operation timeout per resource
+
+[kubernetes]
+enabled = true              # kind cluster for the `integration` tier
+# Pinned by digest (kind v0.33.0 release notes). Must be a kindest/node image with @sha256.
+node_image = "kindest/node:v1.35.8@sha256:07b2536e30b803ed61d1677a79df6115f798ce64c80f9e22f6ed45afd09323c0"
+install_tools = false       # true: download kind v0.33.0 / kubectl v1.35.8 (Linux, SHA-256 verified) if missing
+
+[retry]                     # bounded exponential backoff with full jitter on 408/429/5xx and transport errors
+base_seconds = 2
+max_backoff_seconds = 60
+max_attempts = 6
