@@ -306,11 +306,11 @@ def test_cli_plan_and_dry_run_make_no_calls(tmp_path: Path, capsys: pytest.Captu
     original = LzContext.transport_factory
     path = _write(tmp_path, raw_lz(tmp_path))
     try:
-        LzContext.transport_factory = boom  # type: ignore[assignment,method-assign]
+        LzContext.transport_factory = boom
         assert cli.main(["landing-zone", "plan", "--config", str(path)]) == EXIT_OK
         assert cli.main(["landing-zone", "apply", "--dry-run", "--config", str(path)]) == EXIT_OK
     finally:
-        LzContext.transport_factory = original  # type: ignore[method-assign]
+        LzContext.transport_factory = original
     out = capsys.readouterr().out
     assert "acrme-sbx-provider-t01" in out and not (tmp_path / "sandbox.toml").exists()
 
