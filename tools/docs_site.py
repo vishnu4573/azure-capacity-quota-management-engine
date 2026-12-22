@@ -47,6 +47,8 @@ SOURCES: Final[tuple[str, ...]] = (
     # Architecture
     "docs/architecture/azure_crg_phase2_architecture.md",
     "docs/architecture/azure_crg_phase2_architecture.pdf",
+    # Focused analysis
+    "docs/analysis/crg_sharing_aks_nap_compatibility.md",
     # GAP-17 pre-registration
     "docs/design/gap17_cpo_drfloor_preregistration_design.md",
     "docs/design/gap17_cpo_drfloor_preregistration_design.pdf",

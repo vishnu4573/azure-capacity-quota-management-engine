@@ -9,6 +9,7 @@ subscriptions on shared capacity pool CRGs (GAP-17), the research behind it, and
 | If you want to… | Read |
 |-----------------|------|
 | Understand the CRG target state | [Azure CRG Phase 2 architecture](architecture/azure_crg_phase2_architecture.md) |
+| Assess CRG Sharing with AKS and NAP | [CRG Sharing + AKS + NAP compatibility analysis](analysis/crg_sharing_aks_nap_compatibility.md) |
 | Pre-register a Prod subscription | [GAP-17 End-User Guide](design/gap17-end-user-guide.md) |
 | Deploy or operate pre-registration | [GAP-17 Maintainer's Guide](design/gap17-maintainer-guide.md) and [Kubernetes manifests](../deploy/README.md) |
 | Read the full GAP-17 specification | [GAP-17 engineering design](design/gap17_cpo_drfloor_preregistration_design.md) |

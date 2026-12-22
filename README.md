@@ -9,6 +9,7 @@ DR-floor / shared CRGs, the supporting research, and the domain-level CRG cost m
 | Path | Contents |
 |------|----------|
 | [`docs/architecture/`](docs/architecture/) | **Azure CRG Phase 2 Target-State Architecture** (Draft v0.4) — CRG types and naming (`prod`, `drfloor`/`shared`, `nonprod`), per-geo distribution, DR capacity pattern, sizing, consumer association and RBAC, configuration schema, chargeback, QCE integration, rollout, known gaps (GAP-01–GAP-20) |
+| [`docs/analysis/`](docs/analysis/) | Focused architecture analyses, starting with CRG Sharing + AKS + NAP compatibility while preserving the subscription and domain-group model |
 | [`docs/design/`](docs/design/) | **GAP-17 Engineering Design — CPO Pre-Registration of Prod Subscriptions on DR-floor CRGs** (Draft v0.4) — Kubernetes CRD `CRGPreRegistration` as the primary interface, REST API as secondary; state machine, reconcile loop, validation rules, audit, configuration, testing and rollout |
 | [`docs/research/`](docs/research/) | Azure On-Demand Capacity Reservation / CRG research report and the costing (FinOps) supplement |
 | [`docs/diagrams/`](docs/diagrams/) | draw.io diagrams: CRG subscription topology, DR capacity swap, pre-registration state machine (`.drawio` + Mermaid `.mmd`), CPO registration workflow, domain CRG / AKS architecture. `_azure` variants use Azure icons |
@@ -20,12 +21,12 @@ Each document is provided as Markdown (source of truth) with an exported PDF alo
 
 ```
 docs/research/  ──►  docs/architecture/azure_crg_phase2_architecture.md  ◄──  cost-model/
-                                   │  (GAP-17)
-                                   ▼
-                     docs/design/gap17_cpo_drfloor_preregistration_design.md
-                                   │
-                                   ▼
-                           docs/diagrams/
+                                    ├──►  docs/analysis/
+                                    │
+                                    └──►  docs/design/gap17_cpo_drfloor_preregistration_design.md
+                                                  │  (GAP-17)
+                                                  ▼
+                                             docs/diagrams/
 ```
 
 ## Opening the diagrams
