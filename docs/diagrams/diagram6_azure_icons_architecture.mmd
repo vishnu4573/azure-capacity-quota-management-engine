@@ -1,0 +1,155 @@
+%% Converted from diagram6_azure_icons_architecture.drawio.
+%% Azure service icons require Mermaid 11.3+ image-shape support.
+flowchart TB
+    subgraph WUS3["West US 3 (WUS3)"]
+        direction TB
+
+        subgraph PCS_W["Platform Capacity Sub (pcs-wus3)"]
+            direction TB
+            PCS_W_SUB@{ img: "https://app.diagrams.net/img/lib/azure2/general/Subscriptions.svg", label: "Subscription", w: 42, h: 38, constraint: "off" }
+            PCS_W_RG@{ img: "https://app.diagrams.net/img/lib/azure2/general/Resource_Groups.svg", label: "rg-capacity-wus3", w: 52, h: 48, constraint: "off" }
+
+            subgraph PZW["Prod CRGs"]
+                PW_WMS@{ img: "https://app.diagrams.net/img/lib/azure2/other/Reserved_Capacity_Groups.svg", label: "crg-prod-wms", w: 48, h: 56, constraint: "off" }
+                PW_COM@{ img: "https://app.diagrams.net/img/lib/azure2/other/Reserved_Capacity_Groups.svg", label: "crg-prod-commerce", w: 48, h: 56, constraint: "off" }
+                PW_GEN@{ img: "https://app.diagrams.net/img/lib/azure2/other/Reserved_Capacity_Groups.svg", label: "crg-prod-genai", w: 48, h: 56, constraint: "off" }
+                PW_PLT@{ img: "https://app.diagrams.net/img/lib/azure2/other/Reserved_Capacity_Groups.svg", label: "crg-prod-platform", w: 48, h: 56, constraint: "off" }
+                PW_MORE["+15 more domains"]:::prod
+            end
+
+            subgraph DZW["DR Floor CRGs (CVAL/DR)"]
+                DW_WMS@{ img: "https://app.diagrams.net/img/lib/azure2/other/Reserved_Capacity_Groups.svg", label: "crg-drfloor-wms", w: 48, h: 56, constraint: "off" }
+                DW_COM@{ img: "https://app.diagrams.net/img/lib/azure2/other/Reserved_Capacity_Groups.svg", label: "crg-drfloor-commerce", w: 48, h: 56, constraint: "off" }
+                DW_GEN@{ img: "https://app.diagrams.net/img/lib/azure2/other/Reserved_Capacity_Groups.svg", label: "crg-drfloor-genai", w: 48, h: 56, constraint: "off" }
+            end
+
+            subgraph NZW["NonProd CRGs"]
+                NW_WMS@{ img: "https://app.diagrams.net/img/lib/azure2/other/Reserved_Capacity_Groups.svg", label: "crg-nonprod-wms", w: 48, h: 56, constraint: "off" }
+                NW_COM@{ img: "https://app.diagrams.net/img/lib/azure2/other/Reserved_Capacity_Groups.svg", label: "crg-nonprod-commerce", w: 48, h: 56, constraint: "off" }
+                NW_GEN@{ img: "https://app.diagrams.net/img/lib/azure2/other/Reserved_Capacity_Groups.svg", label: "crg-nonprod-genai", w: 48, h: 56, constraint: "off" }
+            end
+        end
+
+        subgraph PS_W["Production Sub (ps-wus3)"]
+            PS_W_SUB@{ img: "https://app.diagrams.net/img/lib/azure2/general/Subscriptions.svg", label: "Prod Sub", w: 42, h: 38, constraint: "off" }
+
+            subgraph AKS_W["aks-prod-wus3"]
+                AKS_W_ICON@{ img: "https://app.diagrams.net/img/lib/azure2/containers/Kubernetes_Services.svg", label: "AKS Cluster", w: 68, h: 60, constraint: "off" }
+                NPWMS@{ img: "https://app.diagrams.net/img/lib/mscae/VM_Scale_Set.svg", label: "np-wms", w: 44, h: 44, constraint: "off" }
+                NPCOM@{ img: "https://app.diagrams.net/img/lib/mscae/VM_Scale_Set.svg", label: "np-commerce", w: 44, h: 44, constraint: "off" }
+                NPGEN@{ img: "https://app.diagrams.net/img/lib/mscae/VM_Scale_Set.svg", label: "np-genai", w: 44, h: 44, constraint: "off" }
+                NPPLT@{ img: "https://app.diagrams.net/img/lib/mscae/VM_Scale_Set.svg", label: "np-platform", w: 44, h: 44, constraint: "off" }
+                NPMORE_W["+15 more NPs"]:::nodepool
+            end
+
+            subgraph ACTIVE_W["Active Instance Groups (Prod pin: WUS3)"]
+                IG_W0_WMS@{ img: "https://app.diagrams.net/img/lib/azure2/other/AKS_Automatic.svg", label: "ig-wms-0<br/>(wus3 pin)", w: 56, h: 56, constraint: "off" }
+                IG_W0_COM@{ img: "https://app.diagrams.net/img/lib/azure2/other/AKS_Automatic.svg", label: "ig-commerce-0<br/>(wus3 pin)", w: 56, h: 56, constraint: "off" }
+                IG_W0_GEN@{ img: "https://app.diagrams.net/img/lib/azure2/other/AKS_Automatic.svg", label: "ig-genai-0<br/>(wus3 pin)", w: 56, h: 56, constraint: "off" }
+                IG_W0_PLT@{ img: "https://app.diagrams.net/img/lib/azure2/other/AKS_Automatic.svg", label: "ig-platform-0<br/>(wus3 pin)", w: 56, h: 56, constraint: "off" }
+            end
+
+            subgraph PASSIVE_W["Passive Peer IGs (CUS-pin, running in WUS3)"]
+                IG_W1_WMS@{ img: "https://app.diagrams.net/img/lib/azure2/other/AKS_Automatic.svg", label: "ig-wms-1<br/>(cus pin, passive)", w: 56, h: 56, constraint: "off" }
+                IG_W1_COM@{ img: "https://app.diagrams.net/img/lib/azure2/other/AKS_Automatic.svg", label: "ig-commerce-1<br/>(cus pin, passive)", w: 56, h: 56, constraint: "off" }
+            end
+
+            GAP17_W["GAP-17: Prod Sub pre-registered<br/>on CUS drfloor CRGs (ACTIVE_STANDBY)<br/>Associates immediately on DR declare"]:::dr
+        end
+
+        subgraph NPS_W["NonProd Sub (nps-wus3)"]
+            NPS_W_SUB@{ img: "https://app.diagrams.net/img/lib/azure2/general/Subscriptions.svg", label: "NonProd Sub", w: 42, h: 38, constraint: "off" }
+            NPS_W_NOTE["Namespaces (Dev / Test / Staging)"]:::nonprod
+            NS_WMS@{ img: "https://app.diagrams.net/img/lib/azure2/containers/Kubernetes_Services.svg", label: "ns-wms", w: 48, h: 44, constraint: "off" }
+            NS_COM@{ img: "https://app.diagrams.net/img/lib/azure2/containers/Kubernetes_Services.svg", label: "ns-commerce", w: 48, h: 44, constraint: "off" }
+            NS_GEN@{ img: "https://app.diagrams.net/img/lib/azure2/containers/Kubernetes_Services.svg", label: "ns-genai", w: 48, h: 44, constraint: "off" }
+        end
+    end
+
+    subgraph CUS["Central US (CUS)"]
+        direction TB
+
+        subgraph PCS_C["Platform Capacity Sub (pcs-cus)"]
+            PCS_C_SUB@{ img: "https://app.diagrams.net/img/lib/azure2/general/Subscriptions.svg", label: "Subscription", w: 42, h: 38, constraint: "off" }
+            PCS_C_RG@{ img: "https://app.diagrams.net/img/lib/azure2/general/Resource_Groups.svg", label: "rg-capacity-cus", w: 52, h: 48, constraint: "off" }
+
+            subgraph DAZC["DR ACTIVE_STANDBY Floor CRGs (pre-registered via GAP-17)"]
+                DC_WMS@{ img: "https://app.diagrams.net/img/lib/azure2/other/Reserved_Capacity_Groups.svg", label: "crg-drfloor-wms-cus", w: 48, h: 56, constraint: "off" }
+                DC_COM@{ img: "https://app.diagrams.net/img/lib/azure2/other/Reserved_Capacity_Groups.svg", label: "crg-drfloor-commerce-cus", w: 48, h: 56, constraint: "off" }
+                DC_GEN@{ img: "https://app.diagrams.net/img/lib/azure2/other/Reserved_Capacity_Groups.svg", label: "crg-drfloor-genai-cus", w: 48, h: 56, constraint: "off" }
+            end
+
+            subgraph PZC["Prod CRGs"]
+                PC_WMS@{ img: "https://app.diagrams.net/img/lib/azure2/other/Reserved_Capacity_Groups.svg", label: "crg-prod-wms-cus", w: 48, h: 56, constraint: "off" }
+                PC_COM@{ img: "https://app.diagrams.net/img/lib/azure2/other/Reserved_Capacity_Groups.svg", label: "crg-prod-commerce-cus", w: 48, h: 56, constraint: "off" }
+            end
+        end
+
+        subgraph PS_C["Production Sub (ps-cus)"]
+            PS_C_SUB@{ img: "https://app.diagrams.net/img/lib/azure2/general/Subscriptions.svg", label: "Prod Sub", w: 42, h: 38, constraint: "off" }
+
+            subgraph AKS_C["aks-prod-cus"]
+                AKS_C_ICON@{ img: "https://app.diagrams.net/img/lib/azure2/containers/Kubernetes_Services.svg", label: "AKS Cluster", w: 68, h: 60, constraint: "off" }
+                C_NP_WMS@{ img: "https://app.diagrams.net/img/lib/mscae/VM_Scale_Set.svg", label: "np-wms", w: 44, h: 44, constraint: "off" }
+                C_NP_COM@{ img: "https://app.diagrams.net/img/lib/mscae/VM_Scale_Set.svg", label: "np-commerce", w: 44, h: 44, constraint: "off" }
+            end
+
+            subgraph ACTIVE_C["Active Instance Groups (CUS-pin)"]
+                IG_C1_WMS@{ img: "https://app.diagrams.net/img/lib/azure2/other/AKS_Automatic.svg", label: "ig-wms-1<br/>(cus pin, active)", w: 56, h: 56, constraint: "off" }
+                IG_C1_COM@{ img: "https://app.diagrams.net/img/lib/azure2/other/AKS_Automatic.svg", label: "ig-commerce-1<br/>(cus pin, active)", w: 56, h: 56, constraint: "off" }
+            end
+
+            subgraph STANDBY_C["DR Standby IGs (WUS3-pin, associates on DR declare)"]
+                IG_C0_WMS@{ img: "https://app.diagrams.net/img/lib/azure2/other/AKS_Automatic.svg", label: "ig-wms-0<br/>(wus3 pin, DR standby)", w: 56, h: 56, constraint: "off" }
+                IG_C0_COM@{ img: "https://app.diagrams.net/img/lib/azure2/other/AKS_Automatic.svg", label: "ig-commerce-0<br/>(wus3 pin, DR standby)", w: 56, h: 56, constraint: "off" }
+            end
+        end
+    end
+
+    PW_WMS -->|reserves capacity| NPWMS
+    PW_COM --> NPCOM
+    PW_GEN --> NPGEN
+    PW_PLT --> NPPLT
+    NPWMS -->|runs| IG_W0_WMS
+    NPCOM --> IG_W0_COM
+    NPGEN --> IG_W0_GEN
+    NPPLT --> IG_W0_PLT
+    IG_W0_WMS -.->|passive peer| IG_W1_WMS
+    IG_W0_COM -.-> IG_W1_COM
+
+    PC_WMS -->|reserves capacity| C_NP_WMS
+    PC_COM --> C_NP_COM
+    C_NP_WMS -->|runs| IG_C1_WMS
+    C_NP_COM --> IG_C1_COM
+    DC_WMS -.->|associates on DR declare| IG_C0_WMS
+    DC_COM -.-> IG_C0_COM
+    GAP17_W -.->|GAP-17: pre-registered ACTIVE_STANDBY| DC_WMS
+    GAP17_W -.-> DC_COM
+    GAP17_W -.-> DC_GEN
+    NW_WMS -->|NonProd capacity| NS_WMS
+    NW_COM --> NS_COM
+    DW_WMS -->|CVAL capacity| NS_WMS
+    DW_COM --> NS_COM
+
+    classDef prod fill:#E7F6EC,stroke:#8BCB9F,color:#1A7F37,stroke-width:2px
+    classDef dr fill:#FFF6E0,stroke:#D97706,color:#7A4D00,stroke-width:2px
+    classDef nonprod fill:#F2F4F7,stroke:#6B7280,color:#374151,stroke-width:2px
+    classDef nodepool fill:#EEF4FF,stroke:#2563EB,color:#1D4ED8,stroke-width:2px
+    style WUS3 fill:#EBF5FF,stroke:#0078D4,stroke-width:3px
+    style PCS_W fill:#F0F8FF,stroke:#0078D4,stroke-width:2px
+    style PZW fill:#E7F6EC,stroke:#8BCB9F,stroke-width:2px
+    style DZW fill:#FFF6E0,stroke:#E8C36A,stroke-width:2px
+    style NZW fill:#F2F4F7,stroke:#B8C0CC,stroke-width:2px
+    style PS_W fill:#F7FFF7,stroke:#1A7F37,stroke-width:2px
+    style AKS_W fill:#E8F5E9,stroke:#4CAF50,stroke-width:2px
+    style ACTIVE_W fill:#F0FFF4,stroke:#4CAF50,stroke-width:1.5px
+    style PASSIVE_W fill:#FFF9DB,stroke:#D97706,stroke-dasharray:5 5,stroke-width:1.5px
+    style NPS_W fill:#F9FAFB,stroke:#6B7280,stroke-width:2px
+    style CUS fill:#FFF5EB,stroke:#D97706,stroke-width:3px
+    style PCS_C fill:#F0F8FF,stroke:#0078D4,stroke-width:2px
+    style DAZC fill:#FFE5B0,stroke:#D97706,stroke-width:2px
+    style PZC fill:#E7F6EC,stroke:#8BCB9F,stroke-width:2px
+    style PS_C fill:#F7FFF7,stroke:#1A7F37,stroke-width:2px
+    style AKS_C fill:#E8F5E9,stroke:#4CAF50,stroke-width:2px
+    style ACTIVE_C fill:#F0FFF4,stroke:#4CAF50,stroke-width:1.5px
+    style STANDBY_C fill:#FFF9DB,stroke:#D97706,stroke-dasharray:5 5,stroke-width:1.5px

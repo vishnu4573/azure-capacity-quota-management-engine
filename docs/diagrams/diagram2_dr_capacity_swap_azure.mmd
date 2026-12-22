@@ -1,0 +1,29 @@
+%% Converted from diagram2_dr_capacity_swap_azure.drawio.
+%% Azure service icons require Mermaid 11.3+ image-shape support.
+flowchart LR
+    subgraph BEFORE["Before DR Declaration"]
+        CRG_BEFORE@{ img: "https://app.diagrams.net/img/lib/azure2/other/Reserved_Capacity_Groups.svg", label: "crg-na-wus3-drfloor<br/>DR Floor CRG", w: 64, h: 72, constraint: "off" }
+        CVAL_BEFORE@{ img: "https://app.diagrams.net/img/lib/azure2/containers/Kubernetes_Services.svg", label: "CVAL Cluster<br/>State: PRIMARY", w: 54, h: 50, constraint: "off" }
+        PROD_BEFORE@{ img: "https://app.diagrams.net/img/lib/azure2/general/Subscriptions.svg", label: "Prod Subscription<br/>State: ACTIVE_STANDBY", w: 54, h: 50, constraint: "off" }
+        NOTE_BEFORE["CVAL holds capacity floor reservation<br/>Prod pre-registered (GAP-17)"]:::note
+
+        CVAL_BEFORE -->|owner| CRG_BEFORE
+        PROD_BEFORE -.->|ACTIVE_STANDBY| CRG_BEFORE
+    end
+
+    subgraph AFTER["After DR Declaration"]
+        CRG_AFTER@{ img: "https://app.diagrams.net/img/lib/azure2/other/Reserved_Capacity_Groups.svg", label: "crg-na-wus3-drfloor<br/>DR Floor CRG (same)", w: 64, h: 72, constraint: "off" }
+        PROD_AFTER@{ img: "https://app.diagrams.net/img/lib/azure2/containers/Kubernetes_Services.svg", label: "Prod DR Cluster<br/>State: PRIMARY", w: 54, h: 50, constraint: "off" }
+        CVAL_AFTER["CVAL Cluster<br/>(drained / released)"]:::released
+        NOTE_AFTER["VM capacity retained<br/>No 60-min warm-up (GAP-17)<br/>Prod cluster immediately PRIMARY"]:::note
+
+        PROD_AFTER -->|PRIMARY owner| CRG_AFTER
+        CVAL_AFTER -.->|released| CRG_AFTER
+    end
+
+    BEFORE ==>|DR Declaration| AFTER
+
+    classDef note fill:#FFF9DB,stroke:#D4A72C,color:#6B5200,stroke-width:1px
+    classDef released fill:#F9FAFB,stroke:#9CA3AF,color:#6B7280,stroke-width:2px
+    style BEFORE fill:#FFF9EE,stroke:#D97706,stroke-width:2px
+    style AFTER fill:#EFFCF3,stroke:#2E7D32,stroke-width:2px

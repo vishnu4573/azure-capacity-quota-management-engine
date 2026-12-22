@@ -1,0 +1,30 @@
+%% Converted from diagram2_dr_capacity_swap.drawio.
+flowchart LR
+    subgraph BEFORE["STEADY STATE - Before DR"]
+        DR_BEFORE["crg-na-wus3-drfloor-*<br/>DR-floor CRG<br/>capacity reserved for DR use"]:::dr
+        CVAL_BEFORE["CVAL Cluster<br/>steady-state occupant<br/>(sharingProfile member)"]:::dr
+        PROD_STANDBY["Prod Subscription<br/>pre-registered -> ACTIVE_STANDBY (GAP-17)<br/>no active load; RBAC already granted"]:::standby
+        NOTE_BEFORE["Dashed border = standby, no active traffic"]:::note
+
+        CVAL_BEFORE -->|occupies| DR_BEFORE
+        PROD_STANDBY -.->|pre-registered - standby| DR_BEFORE
+    end
+
+    subgraph AFTER["DR EVENT ACTIVE - After"]
+        DR_AFTER["crg-na-wus3-drfloor-*<br/>DR-floor CRG<br/>now serving Prod DR workload"]:::dr
+        CVAL_AFTER["CVAL Cluster<br/>drained and deregistered (best-effort)"]:::released
+        PROD_AFTER["Prod DR Cluster<br/>associates immediately -> IN_USE"]:::prod
+        NOTE_AFTER["RBAC already in place (GAP-17)<br/>No 60-min sharingProfile wait<br/>Zone map pre-validated"]:::note
+
+        PROD_AFTER -->|associates immediately| DR_AFTER
+    end
+
+    BEFORE ==>|DR Declaration| AFTER
+
+    classDef prod fill:#E7F6EC,stroke:#2E7D32,color:#1A7F37,stroke-width:2px
+    classDef dr fill:#FFF6E0,stroke:#D97706,color:#7A4D00,stroke-width:2px
+    classDef standby fill:#F9FAFB,stroke:#D97706,color:#7A4D00,stroke-dasharray:5 5,stroke-width:2px
+    classDef released fill:#F9FAFB,stroke:#9CA3AF,color:#6B7280,stroke-width:2px
+    classDef note fill:#FFF9DB,stroke:#D4A72C,color:#6B5200,stroke-width:1px
+    style BEFORE fill:#F7FAFC,stroke:#94A3B8,stroke-width:2px
+    style AFTER fill:#EFFCF3,stroke:#2E7D32,stroke-width:2px

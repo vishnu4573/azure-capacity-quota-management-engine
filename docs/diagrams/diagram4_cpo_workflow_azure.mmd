@@ -1,0 +1,43 @@
+%% Converted from diagram4_cpo_workflow_azure.drawio.
+%% Azure service icons require Mermaid 11.3+ image-shape support.
+flowchart TD
+    T([Trigger: CPO Registration Request]):::trigger
+    W0["W0: Validate Request"]:::step
+    W1@{ img: "https://app.diagrams.net/img/lib/azure2/other/Reserved_Capacity_Groups.svg", label: "W1: Resolve CRG<br/>Identify target CRG for registration", w: 52, h: 52, constraint: "off" }
+    W2["W2: Check Existing Registration"]:::step
+    W3@{ img: "https://app.diagrams.net/img/lib/azure2/general/Resource_Groups.svg", label: "W3: Apply RBAC Grants<br/>VM Contributor on domain RG", w: 52, h: 48, constraint: "off" }
+    VRH{"VM Reservation Held?"}:::decision
+    W5@{ img: "https://app.diagrams.net/img/lib/azure2/general/Subscriptions.svg", label: "W5: PUT sharingProfile<br/>Link Prod Sub to drfloor CRG", w: 52, h: 48, constraint: "off" }
+    PW["PW: Persist to State Store"]:::step
+    W7["W7: Emit Telemetry"]:::step
+    ACTIVE["ACTIVE_STANDBY"]:::active
+    FAIL1["FAILED:<br/>CRG Not Found"]:::failed
+    BLK["BLOCKED:<br/>Existing Registration"]:::blocked
+    FAIL2["FAILED:<br/>RBAC Error"]:::failed
+    W6["W6: Mark ACTIVE_STANDBY<br/>(VM Res bypass)"]:::step
+    RTY["Retry (429 / conflict)"]:::retry
+
+    T --> W0
+    W0 --> W1
+    W1 -->|not found| FAIL1
+    W1 -->|found| W2
+    W2 -->|conflict| BLK
+    W2 -->|clear| W3
+    W3 -->|fail| FAIL2
+    W3 -->|grants applied| VRH
+    VRH -->|No| W5
+    VRH -->|Yes| W6
+    W5 -->|conflict| RTY
+    RTY -->|retry| W5
+    W5 -->|submitted| PW
+    W6 --> PW
+    PW --> W7
+    W7 -->|complete| ACTIVE
+
+    classDef trigger fill:#EEF4FF,stroke:#2563EB,color:#1D4ED8,stroke-width:2px
+    classDef step fill:#FFFFFF,stroke:#2563EB,color:#1E293B,stroke-width:1.5px
+    classDef decision fill:#FFF9DB,stroke:#D97706,color:#7A4D00,stroke-width:2px
+    classDef retry fill:#FFF6E0,stroke:#D97706,color:#7A4D00,stroke-width:2px
+    classDef active fill:#E7F6EC,stroke:#2E7D32,color:#1A7F37,stroke-width:2px
+    classDef blocked fill:#F3F4F6,stroke:#6B7280,color:#374151,stroke-width:2px
+    classDef failed fill:#FEE2E2,stroke:#DC2626,color:#991B1B,stroke-width:2px

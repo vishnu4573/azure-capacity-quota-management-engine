@@ -12,7 +12,7 @@ DR-floor / shared CRGs, the supporting research, and the domain-level CRG cost m
 | [`docs/analysis/`](docs/analysis/) | Focused architecture analyses, starting with CRG Sharing + AKS + NAP compatibility while preserving the subscription and domain-group model |
 | [`docs/design/`](docs/design/) | **GAP-17 Engineering Design — CPO Pre-Registration of Prod Subscriptions on DR-floor CRGs** (Draft v0.4) — Kubernetes CRD `CRGPreRegistration` as the primary interface, REST API as secondary; state machine, reconcile loop, validation rules, audit, configuration, testing and rollout |
 | [`docs/research/`](docs/research/) | Azure On-Demand Capacity Reservation / CRG research report and the costing (FinOps) supplement |
-| [`docs/diagrams/`](docs/diagrams/) | draw.io diagrams: CRG subscription topology, DR capacity swap, pre-registration state machine (`.drawio` + Mermaid `.mmd`), CPO registration workflow, domain CRG / AKS architecture. `_azure` variants use Azure icons |
+| [`docs/diagrams/`](docs/diagrams/) | draw.io diagrams with a Mermaid `.mmd` companion for every view: CRG subscription topology, DR capacity swap, pre-registration state machine, CPO registration workflow, and domain CRG / AKS architecture. `_azure` / Azure-icon variants retain their source Azure SVG icons |
 | [`cost-model/`](cost-model/) | Scripts and outputs for the domain-level CRG cost model (`azure_crg_cost_model.xlsx`, summary, tie-outs). See [`cost-model/README.md`](cost-model/README.md) |
 
 Each document is provided as Markdown (source of truth) with an exported PDF alongside it.
@@ -32,7 +32,9 @@ docs/research/  ──►  docs/architecture/azure_crg_phase2_architecture.md  �
 ## Opening the diagrams
 
 Open any `.drawio` file at <https://app.diagrams.net> (File → Open from → Device) or in the draw.io
-desktop app / VS Code extension. The `.mmd` file renders in any Mermaid viewer.
+desktop app / VS Code extension. Every diagram now also has a `.mmd` source that renders in the
+[documentation site](docs/diagrams/index.md) or any Mermaid 11.3+-compatible Markdown viewer. Azure variants use
+Mermaid image nodes pointing at the same Azure SVG sources embedded in their draw.io files.
 
 ## Regenerating the PDFs
 
