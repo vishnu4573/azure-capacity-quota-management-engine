@@ -79,6 +79,7 @@ SOURCES: Final[tuple[str, ...]] = (
     "docs/diagrams/diagram2_dr_capacity_swap.mmd",
     "docs/diagrams/diagram2_dr_capacity_swap_azure.drawio",
     "docs/diagrams/diagram2_dr_capacity_swap_azure.mmd",
+    "docs/diagrams/diagram7_disaster_recovery_reference_model.mmd",
     "docs/diagrams/diagram3_preregistration_state_machine.drawio",
     "docs/diagrams/diagram3_preregistration_state_machine.mmd",
     "docs/diagrams/diagram4_cpo_registration_workflow.drawio",

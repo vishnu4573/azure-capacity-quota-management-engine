@@ -12,7 +12,7 @@ DR-floor / shared CRGs, the supporting research, and the domain-level CRG cost m
 | [`docs/analysis/`](docs/analysis/) | Focused architecture analyses, starting with CRG Sharing + AKS + NAP compatibility while preserving the subscription and domain-group model |
 | [`docs/design/`](docs/design/) | **GAP-17 Engineering Design — CPO Pre-Registration of Prod Subscriptions on DR-floor CRGs** (Draft v0.4) — Kubernetes CRD `CRGPreRegistration` as the primary interface, REST API as secondary; state machine, reconcile loop, validation rules, audit, configuration, testing and rollout |
 | [`docs/research/`](docs/research/) | Azure On-Demand Capacity Reservation / CRG research report and the costing (FinOps) supplement |
-| [`docs/diagrams/`](docs/diagrams/) | draw.io diagrams with a Mermaid `.mmd` companion for every view: CRG subscription topology, DR capacity swap, pre-registration state machine, CPO registration workflow, and domain CRG / AKS architecture. `_azure` / Azure-icon variants retain their source Azure SVG icons |
+| [`docs/diagrams/`](docs/diagrams/) | draw.io diagrams and Mermaid `.mmd` views: the disaster recovery reference model, CRG subscription topology, DR capacity swap, pre-registration state machine, CPO registration workflow, and domain CRG / AKS architecture. `_azure` / Azure-icon variants retain their source Azure SVG icons |
 | [`cost-model/`](cost-model/) | Scripts and outputs for the domain-level CRG cost model (`azure_crg_cost_model.xlsx`, summary, tie-outs). See [`cost-model/README.md`](cost-model/README.md) |
 
 Each document is provided as Markdown (source of truth) with an exported PDF alongside it.
