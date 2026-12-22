@@ -1,21 +1,43 @@
 # Diagrams
 
-draw.io files cannot render inside this site. Download a file and open it at <https://app.diagrams.net>
-(File → Open from → Device), in the draw.io desktop app, or in the VS Code draw.io extension. `_azure` variants use
-Azure icons.
+Every draw.io diagram has a matching Mermaid `.mmd` source. The Mermaid versions below render in this site and can
+be opened in any Mermaid-compatible Markdown editor. The original draw.io files remain available for exact
+positioning and editing at <https://app.diagrams.net> (File -> Open from -> Device), in the draw.io desktop app, or
+in the VS Code draw.io extension.
 
-| Diagram | Plain | Azure icons |
-|---------|-------|-------------|
-| CRG subscription topology | [diagram1_crg_topology.drawio](diagram1_crg_topology.drawio) | [diagram1_crg_topology_azure.drawio](diagram1_crg_topology_azure.drawio) |
-| DR capacity swap | [diagram2_dr_capacity_swap.drawio](diagram2_dr_capacity_swap.drawio) | [diagram2_dr_capacity_swap_azure.drawio](diagram2_dr_capacity_swap_azure.drawio) |
-| Pre-registration state machine | [diagram3_preregistration_state_machine.drawio](diagram3_preregistration_state_machine.drawio) | — |
-| CPO registration workflow | [diagram4_cpo_registration_workflow.drawio](diagram4_cpo_registration_workflow.drawio) | [diagram4_cpo_workflow_azure.drawio](diagram4_cpo_workflow_azure.drawio) |
-| Domain CRG / AKS architecture | [diagram5_domain_crg_aks_architecture.drawio](diagram5_domain_crg_aks_architecture.drawio) | [diagram6_azure_icons_architecture.drawio](diagram6_azure_icons_architecture.drawio) |
+The Azure Mermaid diagrams preserve the Azure2 and Azure service SVG URLs embedded by their draw.io counterparts.
+They use Mermaid 11.3+ image nodes; on an older renderer, use the plain Mermaid view or download the original
+draw.io version.
 
-## Pre-registration state machine (Mermaid)
+| Diagram | Plain Mermaid / draw.io | Azure Mermaid / draw.io |
+|---------|-------------------------|-------------------------|
+| CRG subscription topology | [Mermaid](diagram1_crg_topology.mmd) / [draw.io](diagram1_crg_topology.drawio) | [Mermaid](diagram1_crg_topology_azure.mmd) / [draw.io](diagram1_crg_topology_azure.drawio) |
+| DR capacity swap | [Mermaid](diagram2_dr_capacity_swap.mmd) / [draw.io](diagram2_dr_capacity_swap.drawio) | [Mermaid](diagram2_dr_capacity_swap_azure.mmd) / [draw.io](diagram2_dr_capacity_swap_azure.drawio) |
+| Pre-registration state machine | [Mermaid](diagram3_preregistration_state_machine.mmd) / [draw.io](diagram3_preregistration_state_machine.drawio) | - |
+| CPO registration workflow | [Mermaid](diagram4_cpo_registration_workflow.mmd) / [draw.io](diagram4_cpo_registration_workflow.drawio) | [Mermaid](diagram4_cpo_workflow_azure.mmd) / [draw.io](diagram4_cpo_workflow_azure.drawio) |
+| Domain CRG / AKS architecture | [Mermaid](diagram5_domain_crg_aks_architecture.mmd) / [draw.io](diagram5_domain_crg_aks_architecture.drawio) | [Mermaid](diagram6_azure_icons_architecture.mmd) / [draw.io](diagram6_azure_icons_architecture.drawio) |
 
-Source: [diagram3_preregistration_state_machine.mmd](diagram3_preregistration_state_machine.mmd). The site build
-renders the file below; on GitHub, open the `.mmd` link.
+## CRG subscription topology
+
+### Plain
+
+<!-- include-mermaid: diagram1_crg_topology.mmd -->
+
+### Azure icons
+
+<!-- include-mermaid: diagram1_crg_topology_azure.mmd -->
+
+## DR capacity swap
+
+### Plain
+
+<!-- include-mermaid: diagram2_dr_capacity_swap.mmd -->
+
+### Azure icons
+
+<!-- include-mermaid: diagram2_dr_capacity_swap_azure.mmd -->
+
+## Pre-registration state machine
 
 <!-- include-mermaid: diagram3_preregistration_state_machine.mmd -->
 
@@ -24,3 +46,23 @@ renders the file below; on GitHub, open the `.mmd` link.
 > table is authoritative. It also defines `DEREGISTER_HELD`, `BLOCKED → PENDING` once the cause clears, drift from
 > `ACTIVE_STANDBY` back to `PENDING`, `FAILED → PENDING` through T8/T10, and `ACTIVE_STANDBY_DEGRADED` as a
 > quota-headroom (PR-g) shortfall.
+
+## CPO registration workflow
+
+### Plain
+
+<!-- include-mermaid: diagram4_cpo_registration_workflow.mmd -->
+
+### Azure icons
+
+<!-- include-mermaid: diagram4_cpo_workflow_azure.mmd -->
+
+## Domain CRG / AKS architecture
+
+### Plain
+
+<!-- include-mermaid: diagram5_domain_crg_aks_architecture.mmd -->
+
+### Azure icons
+
+<!-- include-mermaid: diagram6_azure_icons_architecture.mmd -->

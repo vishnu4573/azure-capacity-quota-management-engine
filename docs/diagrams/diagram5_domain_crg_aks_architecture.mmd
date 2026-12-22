@@ -1,0 +1,106 @@
+%% Converted from diagram5_domain_crg_aks_architecture.drawio.
+flowchart TB
+    subgraph WUS3["West US 3 - All Environments (Prod + CVAL/DR + NonProd)"]
+        direction TB
+
+        subgraph PCS_W["Platform Capacity Subscription (WUS3)"]
+            PW_WMS["Prod CRG:<br/>crg-us-wus3-prod-wms"]:::prod
+            PW_COM["Prod CRG:<br/>crg-us-wus3-prod-commerce"]:::prod
+            PW_GEN["Prod CRG:<br/>crg-us-wus3-prod-genai"]:::prod
+            PW_PLT["Prod CRG:<br/>crg-us-wus3-prod-platform"]:::prod
+            PW_MORE["Prod CRGs x15 more:<br/>catman, scpo, oby, tms, pexos, pfnd, pdc, ux,<br/>devx, execml, panalytics, wfm, planning, returns, e2efnd"]:::prod
+            DW_WMS["drfloor CRG:<br/>crg-us-wus3-drfloor-wms<br/>(CVAL Standby)"]:::dr
+            DW_COM["drfloor CRG:<br/>crg-us-wus3-drfloor-commerce<br/>(CVAL Standby)"]:::dr
+            NW_WMS["NonProd CRG:<br/>crg-us-wus3-nonprod-wms"]:::nonprod
+            NW_COM["NonProd CRG:<br/>crg-us-wus3-nonprod-commerce"]:::nonprod
+        end
+
+        subgraph PS_W["Prod Subscription (WUS3)"]
+            subgraph AKS_W["AKS Cluster: wus3-prod"]
+                NPWMS["Node Pool: wms"]:::nodepool
+                NPCOM["Node Pool: commerce"]:::nodepool
+                NPGEN["Node Pool: genai"]:::nodepool
+                NPPLT["Node Pool: platform"]:::nodepool
+            end
+
+            IG_W0_WMS["IG wms-0<br/>ACTIVE - Prod pin WUS3"]:::prod
+            IG_W0_COM["IG commerce-0<br/>ACTIVE - Prod pin WUS3"]:::prod
+            IG_W0_GEN["IG genai-0<br/>ACTIVE - Prod pin WUS3"]:::prod
+            IG_W0_PLT["IG platform-0<br/>ACTIVE - Prod pin WUS3"]:::prod
+            IG_W1_WMS["IG wms-1<br/>PASSIVE peer - failover to CUS"]:::standby
+            IG_W1_COM["IG commerce-1<br/>PASSIVE peer - failover to CUS"]:::standby
+        end
+
+        subgraph NPS_W["NonProd Subscription (WUS3)"]
+            NS_WMS["Namespace:<br/>wms-dev/stage/qa"]:::namespace
+            NS_COM["Namespace:<br/>commerce-dev"]:::namespace
+            NS_GEN["Namespace:<br/>genai-dev"]:::namespace
+        end
+    end
+
+    subgraph CUS["Central US - All Environments (Prod + CVAL/DR + NonProd)"]
+        direction TB
+
+        subgraph PCS_C["Platform Capacity Subscription (CUS)"]
+            DC_WMS["drfloor CRG ACTIVE_STANDBY:<br/>crg-us-cus-drfloor-wms (GAP-17)"]:::dr
+            DC_COM["drfloor CRG ACTIVE_STANDBY:<br/>crg-us-cus-drfloor-commerce (GAP-17)"]:::dr
+            DC_GEN["drfloor CRG ACTIVE_STANDBY:<br/>crg-us-cus-drfloor-genai (GAP-17)"]:::dr
+            PC_WMS["Prod CRG:<br/>crg-us-cus-prod-wms"]:::prod
+            PC_COM["Prod CRG:<br/>crg-us-cus-prod-commerce"]:::prod
+        end
+
+        subgraph PS_C["Prod Subscription (CUS)"]
+            subgraph AKS_C["AKS Cluster: cus-prod"]
+                C_NP_WMS["Node Pool: wms"]:::nodepool
+                C_NP_COM["Node Pool: commerce"]:::nodepool
+            end
+
+            IG_C1_WMS["IG wms-1<br/>ACTIVE - Prod pin CUS"]:::prod
+            IG_C1_COM["IG commerce-1<br/>ACTIVE - Prod pin CUS"]:::prod
+            IG_C0_WMS["IG wms-0<br/>DR Standby - IN_USE on DR declare"]:::standby
+            IG_C0_COM["IG commerce-0<br/>DR Standby - IN_USE on DR declare"]:::standby
+        end
+    end
+
+    PW_WMS -->|reserves capacity| NPWMS
+    PW_COM -->|reserves capacity| NPCOM
+    PW_GEN -->|reserves capacity| NPGEN
+    PW_PLT -->|reserves capacity| NPPLT
+    DW_WMS -->|CVAL capacity| NS_WMS
+    DW_COM -->|CVAL capacity| NS_COM
+    NW_WMS -->|NonProd capacity| NS_WMS
+    NW_COM -->|NonProd capacity| NS_COM
+    NPWMS --> IG_W0_WMS
+    NPCOM --> IG_W0_COM
+    NPGEN --> IG_W0_GEN
+    NPPLT --> IG_W0_PLT
+    NPWMS -.->|passive peer| IG_W1_WMS
+    NPCOM -.->|passive peer| IG_W1_COM
+
+    PC_WMS -->|reserves capacity| C_NP_WMS
+    PC_COM -->|reserves capacity| C_NP_COM
+    C_NP_WMS --> IG_C1_WMS
+    C_NP_COM --> IG_C1_COM
+    DC_WMS -.->|associates on DR declare| IG_C0_WMS
+    DC_COM -.->|associates on DR declare| IG_C0_COM
+    C_NP_WMS -.->|DR standby| IG_C0_WMS
+    C_NP_COM -.->|DR standby| IG_C0_COM
+    PS_W -.->|GAP-17: ACTIVE_STANDBY pre-registered; no 60-min wait on DR declare| DC_WMS
+    PS_W -.->|GAP-17: pre-registered| DC_COM
+    PS_W -.->|GAP-17: pre-registered| DC_GEN
+
+    classDef prod fill:#E7F6EC,stroke:#2E7D32,color:#1A7F37,stroke-width:2px
+    classDef dr fill:#FFF6E0,stroke:#D97706,color:#7A4D00,stroke-width:2px
+    classDef nonprod fill:#F2F4F7,stroke:#6B7280,color:#374151,stroke-width:2px
+    classDef nodepool fill:#EEF4FF,stroke:#2563EB,color:#1D4ED8,stroke-width:2px
+    classDef namespace fill:#F8FAFC,stroke:#94A3B8,color:#475569,stroke-width:1.5px
+    classDef standby fill:#FFF9DB,stroke:#D97706,color:#7A4D00,stroke-dasharray:5 5,stroke-width:2px
+    style WUS3 fill:#EFF6FF,stroke:#0078D4,stroke-width:3px
+    style PCS_W fill:#F0F8FF,stroke:#0078D4,stroke-width:2px
+    style PS_W fill:#F7FFF7,stroke:#1A7F37,stroke-width:2px
+    style AKS_W fill:#E8F5E9,stroke:#4CAF50,stroke-width:2px
+    style NPS_W fill:#F9FAFB,stroke:#6B7280,stroke-width:2px
+    style CUS fill:#FFF5EB,stroke:#D97706,stroke-width:3px
+    style PCS_C fill:#F0F8FF,stroke:#0078D4,stroke-width:2px
+    style PS_C fill:#F7FFF7,stroke:#1A7F37,stroke-width:2px
+    style AKS_C fill:#E8F5E9,stroke:#4CAF50,stroke-width:2px

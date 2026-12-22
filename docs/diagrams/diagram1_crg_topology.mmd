@@ -1,0 +1,27 @@
+%% Converted from diagram1_crg_topology.drawio.
+flowchart TB
+    subgraph PCS["Platform Capacity Subscription"]
+        subgraph RG["rg-capacity-us-wus3"]
+            CP["crg-us-wus3-prod-wms<br/>Prod CRG - reserved capacity"]:::prod
+            CD["crg-us-wus3-drfloor-wms<br/>DR-floor CRG - failover capacity"]:::dr
+            CN["crg-us-wus3-nonprod-wms<br/>NonProd CRG"]:::nonprod
+        end
+    end
+
+    SP["Prod Compute Sub<br/>home: wus3 - failover pin: cus"]:::prod
+    SC["CVAL Sub<br/>steady-state drfloor occupant"]:::dr
+    SD["Dev / Test Sub"]:::nonprod
+    CPO["CPO (GitOps)<br/>provisions - registers - tags"]:::automation
+
+    SP -->|home pin| CP
+    SP -.->|pre-registered - GAP-17| CD
+    SC -->|occupies - steady state| CD
+    SD -->|associates| CN
+    CPO -.->|provisions| CD
+
+    classDef prod fill:#E7F6EC,stroke:#2E7D32,color:#1A7F37,stroke-width:2px
+    classDef dr fill:#FFF6E0,stroke:#D97706,color:#7A4D00,stroke-width:2px
+    classDef nonprod fill:#F2F4F7,stroke:#6B7280,color:#374151,stroke-width:2px
+    classDef automation fill:#F3EEFF,stroke:#7C3AED,color:#5B21B6,stroke-width:2px
+    style PCS fill:#EEF4FF,stroke:#6B8ED6,stroke-width:2px
+    style RG fill:#F8F5FF,stroke:#B9A6F0,stroke-width:2px

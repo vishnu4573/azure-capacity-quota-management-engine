@@ -1,0 +1,48 @@
+%% Converted from diagram4_cpo_registration_workflow.drawio.
+flowchart TD
+    T([Registration Trigger]):::trigger
+    W0["Acquire<br/>idempotency lock on CRG"]:::step
+    W1["Resolve target CRG<br/>from placement DB"]:::step
+    BLK["BLOCKED:<br/>concurrent operation"]:::blocked
+    W2["Validate: quota, zone overlap,<br/>and ENV-003"]:::step
+    FAIL1["FAILED:<br/>validation"]:::failed
+    W3["Apply RBAC grants:<br/>UAMI Contributor + CPO write"]:::step
+    VRH{"Hard VR exists?"}:::decision
+    W6["PUT zone mapping<br/>and quota allocation"]:::step
+    W5["PUT sharingProfile:<br/>Prod sub as SHARED"]:::step
+    RTY["RETRY_BACKOFF<br/>exponential backoff, max 3"]:::retry
+    FAIL2["FAILED:<br/>zone / quota"]:::failed
+    PW["Wait 60-min<br/>ARM propagation"]:::wait
+    W7["ARG verification:<br/>zone, RBAC, quota, CRG state"]:::step
+    ACTIVE["ACTIVE_STANDBY"]:::active
+    DEGRADED["DEGRADED STANDBY"]:::warning
+    FAIL3["FAILED:<br/>verification"]:::failed
+
+    T --> W0
+    W0 -->|acquired| W1
+    W0 -->|already locked| BLK
+    W1 --> W2
+    W2 -->|invalid| FAIL1
+    W2 -->|valid| W3
+    W3 --> VRH
+    VRH -->|yes - skip sharingProfile| W6
+    VRH -->|no| W5
+    W5 -->|409 conflict| RTY
+    RTY --> W5
+    W5 -->|accepted| W6
+    W6 -->|error| FAIL2
+    W6 -->|ok| PW
+    PW --> W7
+    W7 -->|all pass| ACTIVE
+    W7 -->|partial| DEGRADED
+    W7 -->|fail| FAIL3
+
+    classDef trigger fill:#EEF4FF,stroke:#2563EB,color:#1D4ED8,stroke-width:2px
+    classDef step fill:#FFFFFF,stroke:#2563EB,color:#1E293B,stroke-width:1.5px
+    classDef decision fill:#FFF9DB,stroke:#D97706,color:#7A4D00,stroke-width:2px
+    classDef wait fill:#F3EEFF,stroke:#7C3AED,color:#5B21B6,stroke-width:2px
+    classDef retry fill:#FFF6E0,stroke:#D97706,color:#7A4D00,stroke-width:2px
+    classDef active fill:#E7F6EC,stroke:#2E7D32,color:#1A7F37,stroke-width:2px
+    classDef warning fill:#FFF6E0,stroke:#D97706,color:#7A4D00,stroke-width:2px
+    classDef blocked fill:#F3F4F6,stroke:#6B7280,color:#374151,stroke-width:2px
+    classDef failed fill:#FEE2E2,stroke:#DC2626,color:#991B1B,stroke-width:2px

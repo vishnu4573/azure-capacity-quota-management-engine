@@ -1,0 +1,54 @@
+%% Converted from diagram1_crg_topology_azure.drawio.
+%% Azure service icons require Mermaid 11.3+ image-shape support.
+flowchart TB
+    subgraph PCS["PCS Subscription / ACRME Resource Group"]
+        SUB@{ img: "https://app.diagrams.net/img/lib/azure2/general/Subscriptions.svg", label: "Azure Subscription", w: 44, h: 40, constraint: "off" }
+        RG@{ img: "https://app.diagrams.net/img/lib/azure2/general/Resource_Groups.svg", label: "ACRME-RG", w: 52, h: 48, constraint: "off" }
+
+        subgraph PROD_ZONE["Prod CRGs<br/>WUS3 + CUS (x 19 domains)"]
+            CP_WUS3@{ img: "https://app.diagrams.net/img/lib/azure2/other/Reserved_Capacity_Groups.svg", label: "crg-na-wus3-prod", w: 48, h: 56, constraint: "off" }
+            CP_CUS@{ img: "https://app.diagrams.net/img/lib/azure2/other/Reserved_Capacity_Groups.svg", label: "crg-na-cus-prod", w: 48, h: 56, constraint: "off" }
+        end
+
+        subgraph DR_ZONE["DR Floor CRGs<br/>WUS3 + CUS (x 19 domains)"]
+            CD_WUS3@{ img: "https://app.diagrams.net/img/lib/azure2/other/Reserved_Capacity_Groups.svg", label: "crg-na-wus3-drfloor", w: 48, h: 56, constraint: "off" }
+            CD_CUS@{ img: "https://app.diagrams.net/img/lib/azure2/other/Reserved_Capacity_Groups.svg", label: "crg-na-cus-drfloor", w: 48, h: 56, constraint: "off" }
+        end
+
+        subgraph NP_ZONE["NonProd CRGs<br/>WUS3 + CUS (x 19 domains)"]
+            CN_WUS3@{ img: "https://app.diagrams.net/img/lib/azure2/other/Reserved_Capacity_Groups.svg", label: "crg-na-wus3-nonprod", w: 48, h: 56, constraint: "off" }
+            CN_CUS@{ img: "https://app.diagrams.net/img/lib/azure2/other/Reserved_Capacity_Groups.svg", label: "crg-na-cus-nonprod", w: 48, h: 56, constraint: "off" }
+        end
+    end
+
+    subgraph PROD_SUB["Prod Subscription"]
+        AKS_PROD@{ img: "https://app.diagrams.net/img/lib/azure2/containers/Kubernetes_Services.svg", label: "Prod AKS Clusters", w: 56, h: 50, constraint: "off" }
+    end
+
+    subgraph CVAL_SUB["CVAL Subscription"]
+        AKS_CVAL@{ img: "https://app.diagrams.net/img/lib/azure2/containers/Kubernetes_Services.svg", label: "CVAL AKS Clusters", w: 56, h: 50, constraint: "off" }
+    end
+
+    subgraph NP_SUB["Dev / NonProd Subscription"]
+        AKS_NP@{ img: "https://app.diagrams.net/img/lib/azure2/containers/Kubernetes_Services.svg", label: "NonProd AKS Clusters", w: 56, h: 50, constraint: "off" }
+    end
+
+    CPO["CPO Service<br/>Customer Platform Orchestrator"]:::automation
+    GAP17["GAP-17: Pre-Registration<br/>Prod Sub pre-registers on drfloor CRGs<br/>State: ACTIVE_STANDBY<br/>On DR: associates immediately (no 60-min wait)"]:::dr
+
+    AKS_PROD -->|home pin| CP_WUS3
+    AKS_CVAL -->|home pin| CD_WUS3
+    AKS_NP -->|home pin| CN_WUS3
+    CPO -.->|registers via CPO| CP_WUS3
+    AKS_PROD -.->|GAP-17 pre-reg| CD_WUS3
+    CP_WUS3 -->|sharingProfile| CD_WUS3
+
+    classDef automation fill:#F3EEFF,stroke:#7C3AED,color:#5B21B6,stroke-width:2px
+    classDef dr fill:#FFF6E0,stroke:#D97706,color:#7A4D00,stroke-width:2px
+    style PCS fill:#E8FBF0,stroke:#2E7D32,stroke-width:2px
+    style PROD_ZONE fill:#E7F6EC,stroke:#8BCB9F,stroke-width:2px
+    style DR_ZONE fill:#FFF6E0,stroke:#E8C36A,stroke-width:2px
+    style NP_ZONE fill:#F2F4F7,stroke:#B8C0CC,stroke-width:2px
+    style PROD_SUB fill:#E7F6EC,stroke:#8BCB9F,stroke-width:2px
+    style CVAL_SUB fill:#FFF6E0,stroke:#E8C36A,stroke-width:2px
+    style NP_SUB fill:#F2F4F7,stroke:#B8C0CC,stroke-width:2px
