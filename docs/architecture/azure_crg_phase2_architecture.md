@@ -3,14 +3,15 @@
 | Field | Value |
 |---|---|
 | Document type | Architecture Design |
-| Status | Draft v0.4 |
-| Date | 2026-12-10 |
+| Status | Draft v0.5 |
+| Date | 2026-12-22 |
 | Scope | Target-state Azure Capacity Reservation Group (CRG) design across all geographies and environments, with domain-group-level CRG split for cost attribution and approval governance |
 | Predecessor | Phase 1 — Azure Capacity Reservation Research & Current Estate Analysis |
 | Primary consumers | Platform Engineering, Cloud Ops, FinOps, Domain/Workload Teams |
 | Change (v0.2) | CRGs split by domain group: one CRG per domain per region per type, replacing the shared-pool ordinal model. Enables direct cost attribution per domain and per-domain expansion approval governance. |
 | Change (v0.3) | Shared-sub model integration: Prod sub pre-registration on drfloor CRGs (§8.5); revised consumer-count model (doubled estimate); placement matrix worked example (§6.4); CVAL drill isolation as operational constraint; cluster/node-pool tag model (§8.6); five new gaps (GAP-16–GAP-20). |
 | Change (v0.4) | GAP-17 design integration (CPO pre-registration design v0.3): `shared` added as an alternative `{crg-type}` token for the DR-floor CRG (§5.2, §5.3, §8.6); §8.1 RBAC corrected per Microsoft Learn (cluster UAMI `Contributor` on the CRG resource group, AKS API caller `capacityReservationGroups/write`, consumer-side `share/action`); §8.2 standard node pools only for shared CRGs (no NAP) and consumer-mapped logical zones; §8.5 references the GAP-17 design (Kubernetes CRD primary interface, REST secondary); §9.1 `preRegistration:` configuration block added; GAP-17 status updated. |
+| Change (v0.5) | Region catalogue verification: Microsoft region display names and ARM location names are documented as deployment values; internal `shortcode` aliases remain naming-only identifiers. Replaced the invalid/unavailable “Saudi Arabia Central” entry with “Saudi Arabia East” (`saudiarabiaeast`, internal shortcode `sae`) and flagged it as preview/restricted. |
 
 ---
 
@@ -108,23 +109,29 @@ of truth (REG-002).
 but subject to capacity constraints; they are treated as high-priority for CRG deployment
 precisely because on-demand capacity is least reliable there.
 
-| Geography | Model | Region | Shortcode | Classification |
-|-----------|-------|--------|-----------|---------------|
-| US | 3-region | West US 3 | `wus3` | Standard |
-| US | 3-region | Central US | `cus` | Standard |
-| US | 3-region | Canada Central | `cac` | Standard |
-| US | 3-region | East US 2 | `eus2` | Restricted (exception) |
-| Europe | 2-region | Switzerland North | `swn` | Standard |
-| Europe | 2-region | Sweden Central | `svc` | Standard |
-| Europe | 2-region | North Europe | `neun` | Restricted |
-| Europe | 2-region | West Europe | `weu` | Restricted |
-| Australia | 2-region | Australia East | `aue` | Standard |
-| Australia | 2-region | Australia Southeast | `ause` | Standard |
-| APAC | 2-region | Southeast Asia | `sea` | Standard |
-| APAC | 2-region | East Asia | `ea` | Standard |
-| APAC | 2-region | Japan East | `jpe` | Standard (pending) |
-| Middle East | Cross-geo DR | Saudi Arabia Central | `sac` | Standard |
-| Middle East | Cross-geo DR | UAE North | `uaen` | Standard |
+| Geography | Model | Region | ARM location (deployment value) | Internal shortcode | Classification |
+|-----------|-------|--------|--------------------------------|-------------------|---------------|
+| US | 3-region | West US 3 | `westus3` | `wus3` | Standard |
+| US | 3-region | Central US | `centralus` | `cus` | Standard |
+| US | 3-region | Canada Central | `canadacentral` | `cac` | Standard |
+| US | 3-region | East US 2 | `eastus2` | `eus2` | Restricted (exception) |
+| Europe | 2-region | Switzerland North | `switzerlandnorth` | `swn` | Standard |
+| Europe | 2-region | Sweden Central | `swedencentral` | `svc` | Standard |
+| Europe | 2-region | North Europe | `northeurope` | `neun` | Restricted |
+| Europe | 2-region | West Europe | `westeurope` | `weu` | Restricted |
+| Australia | 2-region | Australia East | `australiaeast` | `aue` | Standard |
+| Australia | 2-region | Australia Southeast | `australiasoutheast` | `ause` | Standard |
+| APAC | 2-region | Southeast Asia | `southeastasia` | `sea` | Standard |
+| APAC | 2-region | East Asia | `eastasia` | `ea` | Standard |
+| APAC | 2-region | Japan East | `japaneast` | `jpe` | Standard (pending) |
+| Middle East | Cross-geo DR | Saudi Arabia East | `saudiarabiaeast` | `sae` | Restricted (preview) |
+| Middle East | Cross-geo DR | UAE North | `uaenorth` | `uaen` | Standard |
+
+The internal shortcodes are repository/naming aliases only; Azure ARM and CLI commands must use
+the `ARM location` column. [Microsoft Learn's Azure region list](https://learn.microsoft.com/en-us/azure/reliability/regions-list)
+provides display names and programmatic/ARM location names, and `az account list-locations`
+must be used to confirm that a location is available to the subscription. Region availability
+and service/SKU availability are separate checks.
 
 > **Note — expanding to 3+ regions per geography is a design goal** (Stages 4–5 of the
 > instance-group growth path). The CRG naming convention and configuration schema are designed
@@ -238,7 +245,7 @@ Dev/Test node pools that occupy it.
 CRG capacity in the home pin, per SKU and per availability zone. This is the capacity contract
 (Section 6.3).
 
-**Middle East exception:** Saudi Arabia Central and UAE North currently have no active DR runs
+**Middle East exception:** Saudi Arabia East and UAE North currently have no active DR runs
 and lack a third in-geography region. DR-floor capacity for Middle East is provisioned in a
 designated Europe region (see Section 5.4). This exception is config-driven and does not change
 the type name or sizing formula.
@@ -265,7 +272,7 @@ crg-{geo}-{region-shortcode}-{crg-type}-{domain}
 | Segment | Values | Notes |
 |---------|--------|-------|
 | `{geo}` | `us`, `eu`, `au`, `apac`, `me` | Geography identifier |
-| `{region-shortcode}` | Per catalogue (e.g., `wus3`, `cus`, `swn`) | Matches the region shortcode in Section 4.1 |
+| `{region-shortcode}` | Per catalogue (e.g., `wus3`, `cus`, `swn`) | Internal naming alias from Section 4.1; never pass this value to Azure as the ARM location |
 | `{crg-type}` | `prod`, `drfloor` or `shared`, `nonprod` | CRG functional type. `drfloor` and `shared` are alternative tokens for the same DR-floor type (§5.2); `shared` is preferred for new deployments |
 | `{domain}` | 18 workload domain identifiers + `platform` | One CRG per domain per region per type (see domain list below) |
 
@@ -305,7 +312,7 @@ crg-{geo}-{region-shortcode}-{crg-type}-{domain}
 | `crg-eu-swn-drfloor-genai` | Europe | Switzerland North | DR-floor | GenAI failover |
 | `crg-us-cus-shared-wms` | US | Central US | DR-floor (`shared` token) | WMS failover |
 | `crg-us-wus3-nonprod-devx` | US | West US 3 | NonProd | DevX R&D |
-| `crg-me-sac-prod-execml` | Middle East | Saudi Arabia Central | Prod | ExecML |
+| `crg-me-sae-prod-execml` | Middle East | Saudi Arabia East | Prod | ExecML |
 
 **GPU extension (Phase 4):** GPU SKUs use a type suffix `prodgpu` / `nonprodgpu` to keep them in
 a separate CRG series (Azure requires a separate CRG per SKU family for GPU SKUs):
@@ -365,7 +372,7 @@ all Prod from the failed region.
 | Switzerland North | For customers with Prod pin here | For customers with Prod pin in Sweden Central | R&D workloads | ME cross-geo DR capacity (see Middle East below) |
 | Sweden Central | For customers with Prod pin here | For customers with Prod pin in Switzerland North | R&D workloads | ME cross-geo DR capacity (configurable) |
 
-> **Middle East DR in Europe:** Middle East customers (Saudi Arabia Central, UAE North) have no
+> **Middle East DR in Europe:** Middle East customers (Saudi Arabia East, UAE North) have no
 > third in-geography region for DR. Their DR-floor CRG is deployed in a designated Europe
 > standard region (configurable; default Switzerland North or Sweden Central). This DR-floor CRG
 > is distinct from the standard EU DR-floor CRGs and is tagged with `geography: me` to
@@ -392,15 +399,15 @@ Same 2-region pattern as Europe. Australia East is the primary region by instanc
 
 Middle East differs from other geographies in one respect: DR-floor capacity is provisioned
 outside the geography (in Europe) rather than in a second in-geography region. Both Saudi Arabia
-Central and UAE North run all environments including CVAL. There is no DR-floor CRG within the
+East and UAE North run all environments including CVAL. There is no DR-floor CRG within the
 Middle East geography itself.
 
 | Region | Prod CRG | DR-floor CRG | NonProd CRG |
 |--------|----------|-------------|-------------|
-| Saudi Arabia Central | For customers with Prod pin here | **In Europe** (designated region) | R&D workloads |
+| Saudi Arabia East | For customers with Prod pin here | **In Europe** (designated region) | R&D workloads |
 | UAE North | For customers with Prod pin here | **In Europe** (designated region) | R&D workloads |
 
-CVAL runs alongside Prod in Saudi Arabia Central and UAE North. There is no CVAL-sacrifice
+CVAL runs alongside Prod in Saudi Arabia East and UAE North. There is no CVAL-sacrifice
 arrangement for ME because the DR target is Europe, not a sibling ME region.
 
 ### 5.5 Zone Strategy
@@ -950,21 +957,25 @@ geographies:
     regions:
       - shortcode: wus3
         name: West US 3
+        armLocation: westus3
         classification: standard
         crgTypes: [prod, drfloor, nonprod]
         zones: ["1", "2", "3"]
       - shortcode: cus
         name: Central US
+        armLocation: centralus
         classification: standard
         crgTypes: [prod, drfloor, nonprod]
         zones: ["1", "2", "3"]
       - shortcode: cac
         name: Canada Central
+        armLocation: canadacentral
         classification: standard
         crgTypes: [prod, drfloor, nonprod]
         zones: ["1", "2", "3"]
       - shortcode: eus2
         name: East US 2
+        armLocation: eastus2
         classification: restricted
         crgTypes: [prod]           # DR-floor not recommended in restricted regions
         zones: ["1", "2", "3"]
@@ -974,12 +985,14 @@ geographies:
     regions:
       - shortcode: swn
         name: Switzerland North
+        armLocation: switzerlandnorth
         classification: standard
         crgTypes: [prod, drfloor, nonprod]
         zones: ["1", "2", "3"]
         extraDrfloorFor: [me]      # also hosts ME cross-geo DR-floor CRGs
       - shortcode: svc
         name: Sweden Central
+        armLocation: swedencentral
         classification: standard
         crgTypes: [prod, drfloor, nonprod]
         zones: ["1", "2", "3"]
@@ -990,11 +1003,13 @@ geographies:
     regions:
       - shortcode: aue
         name: Australia East
+        armLocation: australiaeast
         classification: standard
         crgTypes: [prod, drfloor, nonprod]
         zones: ["1", "2", "3"]
       - shortcode: ause
         name: Australia Southeast
+        armLocation: australiasoutheast
         classification: standard
         crgTypes: [prod, drfloor, nonprod]
         zones: ["1", "2"]          # 2 AZs only
@@ -1004,16 +1019,19 @@ geographies:
     regions:
       - shortcode: sea
         name: Southeast Asia
+        armLocation: southeastasia
         classification: standard
         crgTypes: [prod, drfloor, nonprod]
         zones: ["1", "2", "3"]
       - shortcode: ea
         name: East Asia
+        armLocation: eastasia
         classification: standard
         crgTypes: [prod, drfloor, nonprod]
         zones: ["1", "2", "3"]
       - shortcode: jpe
         name: Japan East
+        armLocation: japaneast
         classification: standard
         crgTypes: [prod, drfloor, nonprod]
         zones: ["1", "2", "3"]
@@ -1024,13 +1042,15 @@ geographies:
     drTargetGeo: eu                # DR-floor capacity is in EU, not ME
     drTargetRegion: swn            # specific EU region (configurable)
     regions:
-      - shortcode: sac
-        name: Saudi Arabia Central
-        classification: standard
+      - shortcode: sae
+        name: Saudi Arabia East
+        armLocation: saudiarabiaeast
+        classification: restricted-preview
         crgTypes: [prod, nonprod]  # no drfloor in-geo; it's in EU
         zones: ["1", "2", "3"]
       - shortcode: uaen
         name: UAE North
+        armLocation: uaenorth
         classification: standard
         crgTypes: [prod, nonprod]
         zones: ["1", "2", "3"]
@@ -1394,7 +1414,7 @@ instance-group growth path).
 Phase 4 (capacity reservation tracking).
 
 **Target scope:**
-- Middle East: Saudi Arabia Central, UAE North (Prod + NonProd CRGs).
+- Middle East: Saudi Arabia East, UAE North (Prod + NonProd CRGs).
 - Middle East cross-geo DR-floor: extend/validate the per-domain `crg-eu-swn-drfloor-me-{domain}`
   CRGs.
 - GPU: `Standard_NC40ads_H100_v5` where available; dedicated per-domain `crg-*-prodgpu-{domain}`
@@ -1431,7 +1451,7 @@ rollout. Each item is tagged with the phase it most affects.
 | GAP-11 | **NonProd CRG harvest policy.** Section 7.3 describes harvesting idle NonProd reserved slots. The harvest trigger (`idleDaysBeforeHarvest`) requires alignment with platform R&D cycle times; too aggressive a harvest could block sprint-cycle workloads. | 3 | Platform Eng + R&D leads |
 | GAP-12 | **Australia Southeast zone count.** Australia Southeast supports only 2 AZs. The DR-floor capacity contract must be validated for zone-level coverage in this region, since the per-zone constraint (Section 5.5) cannot be distributed across 3 zones. | 2 | Cloud Ops |
 | GAP-13 | **Legacy shared subscriptions default to `platform`.** Of 1,416 subscriptions, 6.9% could not be mapped to a domain and default to `platform`; this includes the legacy `sub-by-cld-solutions-*` subscriptions holding 15,801 of 21,481 Wave 1 VMs. As a result about 80% of modelled reservation cost lands in `platform`. The domain cost split is only meaningful once these VMs are re-attributed to domains (by migration to domain subscriptions or a tag-based VM-to-domain mapping). | 2 | Platform Eng + FinOps + Domain teams |
-| GAP-14 | **Cost-model region list vs region catalogue.** The domain cost model (`azure_crg_cost_model.xlsx`) was built on a 15-region list (including East US, West Europe, North Europe, UK South/West) that differs from the Section 4.1 catalogue (which includes Canada Central, Sweden Central, Japan East, Saudi Arabia Central). The two must be reconciled before CRG sizing is finalised. | 2 | Platform Arch + FinOps |
+| GAP-14 | **Cost-model region list vs region catalogue.** The domain cost model (`azure_crg_cost_model.xlsx`) was built on a 15-region list (including East US, West Europe, North Europe, UK South/West) that differs from the Section 4.1 catalogue (which includes Canada Central, Sweden Central, Japan East, Saudi Arabia East). The two must be reconciled before CRG sizing is finalised. | 2 | Platform Arch + FinOps |
 | GAP-15 | **CRG count growth.** The full catalogue is 19 domains × 3 types per region (855 entries across the modelled regions), but only 70 carry capacity today. Domain CRGs should be created only when a domain has, or is approved for, capacity in that region (a catalogue entry is not a deployed resource). CPO automation is required to keep management overhead low. | 2 | Platform Eng |
 | GAP-16 | **CPO CRG routing must use node-pool region, not subscription name.** The shared sub model places Prod and DR clusters in different regions within the same subscription. The subscription name may encode a home region (e.g. `sub-plat-compute-wms-prod-wus3-01`) but the subscription spans two regions. The CPO must resolve the target CRG from the AKS cluster or node pool's Azure region attribute, not from the subscription name. This must be specified in the CPO design before Phase 2. | 2 | Platform Eng |
 | GAP-17 | **Prod sub pre-registration on drfloor CRGs is not currently automated.** The CPO must register every domain's Prod subscription as a consumer of the failover region's drfloor CRG at Prod-sub creation time, before any DR event. The current CPO design does not include this step. This is a blocking prerequisite for Phase 2: without pre-registration, the DR swap will fail at the worst possible moment. **Status (v0.4): Design drafted** — *GAP-17 Engineering Design — CPO Pre-Registration* Draft v0.3 (CRD-primary `CRGPreRegistration` controller, REST secondary); §8.1, §8.2, §8.5 and §9.1 updated accordingly. **Remaining:** R0–R5 build and rollout per that design; open questions OQ-01–OQ-06 (incl. UAMI least-privilege role validation). | 1 | Platform Eng + Cloud Ops |
@@ -1462,7 +1482,7 @@ in the `CRG Catalogue` sheet of `azure_crg_cost_model.xlsx`.
 | APAC | Southeast Asia | `crg-apac-sea-prod-{domain}` | `crg-apac-sea-drfloor-{domain}` | `crg-apac-sea-nonprod-{domain}` |
 | APAC | East Asia | `crg-apac-ea-prod-{domain}` | `crg-apac-ea-drfloor-{domain}` | `crg-apac-ea-nonprod-{domain}` |
 | APAC | Japan East *(pending)* | `crg-apac-jpe-prod-{domain}` | `crg-apac-jpe-drfloor-{domain}` | `crg-apac-jpe-nonprod-{domain}` |
-| Middle East | Saudi Arabia Central | `crg-me-sac-prod-{domain}` | *(in EU, see ¹)* | `crg-me-sac-nonprod-{domain}` |
+| Middle East | Saudi Arabia East *(preview/restricted)* | `crg-me-sae-prod-{domain}` | *(in EU, see ¹)* | `crg-me-sae-nonprod-{domain}` |
 | Middle East | UAE North | `crg-me-uaen-prod-{domain}` | *(in EU, see ¹)* | `crg-me-uaen-nonprod-{domain}` |
 
 ¹ `crg-eu-swn-drfloor-me-{domain}` are dedicated per-domain ME cross-geo DR-floor CRGs in

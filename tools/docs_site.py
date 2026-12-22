@@ -47,12 +47,18 @@ SOURCES: Final[tuple[str, ...]] = (
     # Architecture
     "docs/architecture/azure_crg_phase2_architecture.md",
     "docs/architecture/azure_crg_phase2_architecture.pdf",
+    # Focused analysis
+    "docs/analysis/crg_sharing_aks_nap_compatibility.md",
     # GAP-17 pre-registration
     "docs/design/gap17_cpo_drfloor_preregistration_design.md",
     "docs/design/gap17_cpo_drfloor_preregistration_design.pdf",
     "docs/design/gap17-end-user-guide.md",
     "docs/design/gap17-maintainer-guide.md",
     "deploy/README.md",
+    "docs/design/gap17-sandbox-end-user-guide.md",
+    "docs/design/gap17-sandbox-maintainer-guide.md",
+    "docs/design/gap17-sandbox-landing-zone-end-user-guide.md",
+    "docs/design/gap17-sandbox-landing-zone-maintainer-guide.md",
     # Cost model
     "cost-model/README.md",
     "cost-model/docs/end-user-guide.md",
@@ -87,12 +93,14 @@ REPO_LINKS: Final[tuple[str, ...]] = (
     "README.md",
     "requirements-dev.txt",
     "requirements-docs.txt",
+    "requirements-sandbox.txt",
     "zensical.toml",
     "tools",
     "deploy/crds",
     "deploy/kopf",
     "deploy/rbac",
     "deploy/samples",
+    "deploy/sandbox",
     "deploy/tests",
     "docs/README.md",
     "docs/zensical-page-management.md",

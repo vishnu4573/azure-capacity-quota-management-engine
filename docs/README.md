@@ -6,6 +6,7 @@ This page is for contributors browsing the repository. It is not part of the gen
 | Folder / file | Contents | In the site |
 |---------------|----------|-------------|
 | [`architecture/`](architecture/) | Azure CRG Phase 2 target-state architecture (Markdown source + PDF) | Yes |
+| [`analysis/`](analysis/) | Focused compatibility and option analyses that do not replace the approved architecture | Yes |
 | [`design/`](design/) | GAP-17 engineering design (Draft v0.4, Markdown + PDF), End-User Guide, Maintainer's Guide | Yes |
 | [`research/`](research/) | Capacity reservation research and costing supplement (Markdown + PDF) | Yes |
 | [`diagrams/`](diagrams/) | draw.io diagrams and the state machine Mermaid source; [`diagrams/index.md`](diagrams/index.md) is the site page | Yes (downloads) |

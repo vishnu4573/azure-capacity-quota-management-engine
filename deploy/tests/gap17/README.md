@@ -54,6 +54,11 @@ pytest deploy/tests/gap17 -m azure_live --azure-live -s   # -s prints the "OQ-0x
 Scope (binding rule 2): engineers and agents run live Azure checks through the Azure MCP server. These
 skeletons are for a sandbox CI job that authenticates with Workload Identity.
 
+To create the prerequisites, run every tier, build an evidence report and clean up in one command, use
+`deploy/sandbox/sandbox-suite.sh`. See the
+[sandbox suite End-User Guide](../../../docs/design/gap17-sandbox-end-user-guide.md) and the
+[Maintainer's Guide](../../../docs/design/gap17-sandbox-maintainer-guide.md).
+
 ### What each file answers
 
 | File | Question | Offline | Live |
