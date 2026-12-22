@@ -11,11 +11,20 @@ draw.io version.
 
 | Diagram | Plain Mermaid / draw.io | Azure Mermaid / draw.io |
 |---------|-------------------------|-------------------------|
+| Disaster recovery reference model | [Mermaid](diagram7_disaster_recovery_reference_model.mmd) | - |
 | CRG subscription topology | [Mermaid](diagram1_crg_topology.mmd) / [draw.io](diagram1_crg_topology.drawio) | [Mermaid](diagram1_crg_topology_azure.mmd) / [draw.io](diagram1_crg_topology_azure.drawio) |
 | DR capacity swap | [Mermaid](diagram2_dr_capacity_swap.mmd) / [draw.io](diagram2_dr_capacity_swap.drawio) | [Mermaid](diagram2_dr_capacity_swap_azure.mmd) / [draw.io](diagram2_dr_capacity_swap_azure.drawio) |
 | Pre-registration state machine | [Mermaid](diagram3_preregistration_state_machine.mmd) / [draw.io](diagram3_preregistration_state_machine.drawio) | - |
 | CPO registration workflow | [Mermaid](diagram4_cpo_registration_workflow.mmd) / [draw.io](diagram4_cpo_registration_workflow.drawio) | [Mermaid](diagram4_cpo_workflow_azure.mmd) / [draw.io](diagram4_cpo_workflow_azure.drawio) |
 | Domain CRG / AKS architecture | [Mermaid](diagram5_domain_crg_aks_architecture.mmd) / [draw.io](diagram5_domain_crg_aks_architecture.drawio) | [Mermaid](diagram6_azure_icons_architecture.mmd) / [draw.io](diagram6_azure_icons_architecture.drawio) |
+
+## Disaster recovery reference model
+
+<!-- include-mermaid: diagram7_disaster_recovery_reference_model.mmd -->
+
+> **Reference scope.** This overview combines the Phase 2 architecture's DR capacity pattern and
+> CPO pre-registration model with the GAP-17 DR hand-off. The source documents remain authoritative
+> for workload failover details, data-recovery procedures and registration behavior.
 
 ## CRG subscription topology
 

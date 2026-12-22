@@ -1,0 +1,90 @@
+flowchart TB
+    subgraph CONTROL["1. Continuous DR readiness"]
+        direction LR
+        PAIR["Placement matrix<br/>assigns home pin and failover pin"]:::control
+        CONTRACT["QCE capacity contract<br/>DR-floor reserved capacity is at least home Prod capacity<br/>per domain, SKU and availability zone"]:::control
+        PREREG["CPO pre-registration<br/>sharingProfile + RBAC + UAMI role<br/>zone mapping + quota headroom"]:::control
+        EXCEPTION["Middle East exception:<br/>UAE North to Switzerland North<br/>records data-residency approval"]:::note
+
+        PAIR -->|pairing and target CRG| PREREG
+        CONTRACT -->|continuous sizing and alerts| PREREG
+        PAIR -.-> EXCEPTION
+    end
+
+    subgraph STEADY["2. STEADY_STATE - Capacity is pre-positioned in both regions"]
+        direction LR
+        subgraph HOME["Home region / Prod pin"]
+            direction TB
+            PROD_AKS["Prod AKS node pools<br/>PRIMARY workload"]:::prod
+            PROD_CRG["Prod CRG<br/>reserved Prod slots"]:::capacity
+            HOME_DATA["Application data<br/>PRIMARY"]:::data
+
+            PROD_AKS -->|capacityReservationGroupID| PROD_CRG
+            PROD_AKS -.->|uses| HOME_DATA
+        end
+
+        subgraph FAILOVER["Failover region / assigned pin"]
+            direction TB
+            CVAL_AKS["CVAL / Dev-Test AKS<br/>steady-state occupant"]:::cval
+            DR_CRG["DR-floor / shared CRG<br/>same reserved VM slots held by Azure"]:::capacity
+            DR_AKS["Prod DR AKS<br/>standby cluster; no active CRG load"]:::standby
+            FAILOVER_DATA["Application data<br/>warm REPLICA"]:::data
+
+            CVAL_AKS -->|occupies reserved slots| DR_CRG
+            DR_AKS -.->|consumer pre-registered<br/>ACTIVE_STANDBY| DR_CRG
+            DR_AKS -.->|activates and promotes| FAILOVER_DATA
+        end
+
+        HOME -->|paired region; data replication| FAILOVER
+    end
+
+    subgraph OPERATE["3. DR invocation, capacity swap and failback"]
+        direction TB
+        subgraph INVOKE["Invoke and take over"]
+            direction LR
+            PREFLIGHT["DR_DECLARATION_PENDING<br/>Check ACTIVE_STANDBY,<br/>quota and zone coverage;<br/>gaps alert but do not veto"]:::state
+            DECLARED["DR_EVENT_ACTIVE<br/>registration becomes IN_USE"]:::state
+            SWAP["Capacity swap<br/>1. Stop home ingress<br/>2. Promote failover data<br/>3. Drain CVAL / Dev-Test<br/>4. Associate Prod DR pools<br/>5. Route traffic to failover"]:::action
+            ACTIVE["Prod DR is PRIMARY<br/>Home Prod CRG remains intact<br/>Missing registration: best effort + alert"]:::prod
+            HOLD["INCIDENT_HOLD<br/>CPO write-freeze;<br/>verify only"]:::hold
+
+            PREFLIGHT -->|declare DR| DECLARED
+            DECLARED --> SWAP
+            SWAP --> ACTIVE
+            PREFLIGHT -.->|operator hold if invoked| HOLD
+            HOLD -.->|hold cleared| DECLARED
+        end
+
+        subgraph RECOVER["Restore and rebalance"]
+            direction LR
+            FAILBACK["FAILBACK_PENDING<br/>Restore home and route traffic back<br/>Scale down or delete Prod DR pools"]:::state
+            RESTORED["STEADY_STATE<br/>CVAL re-associates<br/>registration returns to ACTIVE_STANDBY"]:::ready
+
+            FAILBACK --> RESTORED
+        end
+
+        INVOKE -->|home recovered and failback approved| RECOVER
+    end
+
+    CONTROL -->|pairing, sizing and registration feed capacity readiness| STEADY
+    STEADY -->|home outage and DR decision| OPERATE
+
+    classDef control fill:#EEF4FF,stroke:#2563EB,color:#1E3A8A,stroke-width:2px
+    classDef capacity fill:#FFF6E0,stroke:#D97706,color:#7A4D00,stroke-width:2px
+    classDef prod fill:#E7F6EC,stroke:#2E7D32,color:#1A7F37,stroke-width:2px
+    classDef cval fill:#F3EEFF,stroke:#7C3AED,color:#5B21B6,stroke-width:2px
+    classDef standby fill:#F9FAFB,stroke:#D97706,color:#7A4D00,stroke-dasharray:5 5,stroke-width:2px
+    classDef data fill:#ECFEFF,stroke:#0891B2,color:#155E75,stroke-width:1.5px
+    classDef state fill:#FFF9DB,stroke:#D4A72C,color:#6B5200,stroke-width:2px
+    classDef action fill:#FFFFFF,stroke:#2563EB,color:#1E293B,stroke-width:2px
+    classDef hold fill:#F3F4F6,stroke:#6B7280,color:#374151,stroke-width:2px
+    classDef ready fill:#E7F6EC,stroke:#2E7D32,color:#1A7F37,stroke-width:2px
+    classDef note fill:#FFF9DB,stroke:#D4A72C,color:#6B5200,stroke-width:1px
+
+    style CONTROL fill:#F8FAFC,stroke:#2563EB,stroke-width:2px
+    style STEADY fill:#F8FAFC,stroke:#64748B,stroke-width:2px
+    style HOME fill:#EFFCF3,stroke:#2E7D32,stroke-width:2px
+    style FAILOVER fill:#FFF9EE,stroke:#D97706,stroke-width:2px
+    style OPERATE fill:#F8FAFC,stroke:#2563EB,stroke-width:2px
+    style INVOKE fill:#FFFFFF,stroke:#94A3B8,stroke-width:1.5px
+    style RECOVER fill:#FFFFFF,stroke:#2E7D32,stroke-width:1.5px
