@@ -8,6 +8,7 @@ folder; do not copy it into `docs/` just to make it appear on the site.
 | [`tools/docs_site.py`](../tools/docs_site.py) | `SOURCES` lists the pages and assets copied into the build. Paths are relative to the repository root, and the staging step preserves them. `REPO_LINKS` lists repository-only files and folders that pages may link to; those links become GitHub URLs in the staged copy. |
 | [`zensical.toml`](../zensical.toml) | `nav` controls sidebar labels, grouping, and order. Use the same paths as in `SOURCES`. |
 | [`docs/index.md`](index.md) | The site home page, copied separately as `index.md`. Update it when a featured link or description changes. |
+| `docs/assets/stylesheets/collapsible-layout.css` and `docs/assets/javascripts/collapsible-layout.js` | The Standard desktop layout, including independent sidebar controls and persisted Standard, Wide, and Focus reading modes. |
 
 This guide and the [repository documentation index](README.md) are for contributors reading the repository;
 neither is included in the generated site.

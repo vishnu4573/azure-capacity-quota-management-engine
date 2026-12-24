@@ -155,6 +155,21 @@ name the proxy origin: `tools/docs_site.py serve --dev-addr 0.0.0.0:8000 --exter
 The wrapper exits `0` on success, `2` when a listed source is missing or a link would break, `3` when Zensical
 fails, and `1` on an unexpected error. It logs one JSON object per line to stderr with a correlation ID.
 
+### Standard reading layout
+
+The ACRME site uses the **Standard** collapsible layout by default: the documentation navigation is on the left,
+the page table of contents is on the right, and the content remains in the center. On desktop screens:
+
+- select a navigation group to expand or collapse it;
+- use the edge buttons to show or hide navigation and the table of contents independently;
+- open **Layout** in the header to choose **Standard**, **Wide**, or **Focus**;
+- use **Wide** for navigation plus a wider content column, or **Focus** to hide both sidebars; and
+- expect the chosen layout to persist on the same browser across pages.
+
+The layout is defined by `docs/assets/stylesheets/collapsible-layout.css` and
+`docs/assets/javascripts/collapsible-layout.js`, configured in `zensical.toml` and staged by
+`tools/docs_site.py`. Smaller screens retain Zensical's native drawer and table-of-contents behavior.
+
 See [Manage pages in the local Zensical site](zensical-page-management.md) for the ACRME-specific steps for adding,
 removing, and renaming pages.
 
