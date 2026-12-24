@@ -1,0 +1,74 @@
+%% Decision summary for the attached DR cluster approaches discussion.
+flowchart TB
+    PLACEMENT["Per-project placement<br/>Map each project to a cluster in every region<br/>Avoid whole-cluster mirroring"]:::recommended
+    CHOICE{"Where should passive<br/>DR workloads run?"}
+
+    PLACEMENT --> CHOICE
+
+    subgraph DEDICATED["Approach 1 - dedicated DR clusters"]
+        direction LR
+        D_ACTIVE["Regional active cluster<br/>Primary workloads"]:::active
+        D_PASSIVE["Separate DR-only cluster<br/>Passive workloads near zero"]:::standby
+        D_ACTIVE -. "regional failover" .-> D_PASSIVE
+    end
+
+    subgraph SHARED["Approach 2 - shared regional clusters"]
+        direction LR
+        S_HOME["Home-region shared cluster<br/>Prod active<br/>Cval passive"]:::mixed
+        S_DR["Failover-region shared cluster<br/>Cval active<br/>Prod passive"]:::mixed
+        S_HOME -. "CUS disaster" .-> S_DR
+    end
+
+    CHOICE -->|"isolation first"| DEDICATED
+    CHOICE -->|"efficiency first"| SHARED
+
+    D_RESULT["Strong workload isolation<br/>5 clusters in the example<br/>More subnets, system pools and cold-cluster work<br/>DR reservations are mostly idle"]:::risk
+    S_RESULT["Fewer shared resources<br/>3 clusters in the example<br/>Clusters stay warm and tested<br/>Failover surge must not starve active projects"]:::benefit
+
+    DEDICATED --> D_RESULT
+    SHARED --> S_RESULT
+
+    SHARED_READY{"Can the shared model<br/>enforce all guardrails?"}
+    S_RESULT --> SHARED_READY
+
+    G_CAPACITY["Capacity guardrails<br/>Largest single-region fail-in only<br/>PriorityClass, quotas and maxCount headroom<br/>Shared regional CRG<br/>Reserve max node count plus upgrade surge"]:::control
+    G_OPERATIONS["AKS and operations guardrails<br/>Standard node pools; shared CRG excludes NAP<br/>Match VM sizes and zone mapping<br/>Pre-register RBAC and subscription sharing<br/>Accept full cval downtime"]:::control
+
+    SHARED_READY -->|yes| G_CAPACITY
+    SHARED_READY -->|yes| G_OPERATIONS
+    SHARED_READY -->|no| D_RESULT
+
+    subgraph SWAP["Cval reverse-order capacity swap"]
+        direction LR
+        EVENT["1. CUS disaster<br/>is declared"]:::step
+        STOP_CVAL["2. Scale cval to zero<br/>in eus2"]:::step
+        RELEASE["3. Shared eus2 CRG<br/>capacity is released"]:::capacity
+        SCALE_PROD["4. Prod DR nodes<br/>scale out"]:::step
+        ROUTE["5. Promote data<br/>and route traffic"]:::active
+
+        EVENT --> STOP_CVAL --> RELEASE --> SCALE_PROD --> ROUTE
+    end
+
+    G_CAPACITY --> SWAP
+    G_OPERATIONS --> SWAP
+
+    DECISION_NOTE["IP favors shared clusters, but is secondary<br/>Stagger blue/green migrations<br/>CRGs are regional and non-portable"]:::note
+    G_CAPACITY -.-> DECISION_NOTE
+
+    CONCLUSION["Conditional recommendation<br/>Use project mapping + shared regional clusters + shared CRG<br/>Keep dedicated DR clusters as the fallback when isolation cannot be traded"]:::recommended
+    SWAP --> CONCLUSION
+
+    classDef recommended fill:#E7F6EC,stroke:#2E7D32,color:#1A6330,stroke-width:2px
+    classDef active fill:#ECFDF3,stroke:#16A34A,color:#166534,stroke-width:2px
+    classDef mixed fill:#F0F9FF,stroke:#0284C7,color:#075985,stroke-width:2px
+    classDef standby fill:#F9FAFB,stroke:#D97706,color:#7A4D00,stroke-dasharray:5 5,stroke-width:2px
+    classDef benefit fill:#E7F6EC,stroke:#2E7D32,color:#1A6330,stroke-width:1.5px
+    classDef risk fill:#FFF1F2,stroke:#DC2626,color:#991B1B,stroke-width:1.5px
+    classDef note fill:#FFF9DB,stroke:#D4A72C,color:#6B5200,stroke-width:1.5px
+    classDef control fill:#EEF4FF,stroke:#2563EB,color:#1E3A8A,stroke-width:1.5px
+    classDef capacity fill:#FFF6E0,stroke:#D97706,color:#7A4D00,stroke-width:2px
+    classDef step fill:#FFFFFF,stroke:#64748B,color:#1E293B,stroke-width:1.5px
+
+    style DEDICATED fill:#FFFBEB,stroke:#D97706,stroke-width:2px
+    style SHARED fill:#F0FDF4,stroke:#2E7D32,stroke-width:2px
+    style SWAP fill:#F8FAFC,stroke:#64748B,stroke-width:2px
