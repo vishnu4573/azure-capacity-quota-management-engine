@@ -50,7 +50,7 @@ Use the same command for the other Markdown documents.
 The repository's Markdown is presented as a local [Zensical](https://zensical.org) site. `tools/docs_site.py`
 stages the curated pages listed in its `SOURCES` into `.docs-build/` and runs Zensical. Nothing is published.
 The desktop site uses the Standard collapsible layout by default, with independently hideable navigation and
-table-of-contents sidebars plus persisted Wide and Focus reading modes.
+table-of-contents sidebars plus persisted Wide, Focus, and Navigation-Free reading modes.
 
 ```bash
 python3 -m venv .venv-docs

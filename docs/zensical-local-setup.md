@@ -152,6 +152,9 @@ python3 -m venv .venv-docs
 To reach the preview from another machine (for example a remote dev box behind a proxy), bind to all interfaces and
 name the proxy origin: `tools/docs_site.py serve --dev-addr 0.0.0.0:8000 --external-origin https://<proxy-host>`.
 
+Use the sun or moon button in the header to switch between light and dark mode. The choice is saved in the
+browser for the site.
+
 The wrapper exits `0` on success, `2` when a listed source is missing or a link would break, `3` when Zensical
 fails, and `1` on an unexpected error. It logs one JSON object per line to stderr with a correlation ID.
 
@@ -161,9 +164,13 @@ The ACRME site uses the **Standard** collapsible layout by default: the document
 the page table of contents is on the right, and the content remains in the center. On desktop screens:
 
 - select a navigation group to expand or collapse it;
-- use the edge buttons to show or hide navigation and the table of contents independently;
-- open **Layout** in the header to choose **Standard**, **Wide**, or **Focus**;
-- use **Wide** for navigation plus a wider content column, or **Focus** to hide both sidebars; and
+- use the icons beside the top-level navigation entries to identify each section;
+- use the edge buttons to show or hide navigation and the table of contents independently. On devices with a
+  mouse, the buttons appear when you hover over a sidebar or its edge, or when they receive keyboard focus;
+- open **Layout** in the header to choose **Standard**, **Wide**, **Focus**, or **Navigation-Free**;
+- use **Wide** for navigation plus a wider content column;
+- use **Focus** for a compact icon rail without the table of contents, or **Navigation-Free** to keep the table of
+  contents visible. Select a page icon to open it, or a section icon to expand its navigation; and
 - expect the chosen layout to persist on the same browser across pages.
 
 The layout is defined by `docs/assets/stylesheets/collapsible-layout.css` and
