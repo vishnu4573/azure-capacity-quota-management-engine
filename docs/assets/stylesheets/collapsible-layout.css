@@ -9,7 +9,9 @@
   flex-shrink: 0;
 }
 
-.acrme-layout-edge {
+.acrme-layout-edge,
+.acrme-navigation-rail,
+.acrme-navigation-icon {
   display: none;
 }
 
@@ -17,20 +19,21 @@
   .acrme-layout {
     display: block;
     margin-left: 0.35rem;
+    margin-right: 0.6rem;
   }
 
   .acrme-layout__trigger {
     display: flex;
     align-items: center;
-    gap: 0.35rem;
-    min-height: 2rem;
-    padding: 0.3rem 0.55rem;
+    gap: 0.25rem;
+    min-height: 1.7rem;
+    padding: 0.22rem 0.4rem;
     color: var(--md-default-fg-color);
     background: color-mix(in srgb, var(--md-default-fg-color) 6%, transparent);
     border: 0;
     border-radius: 0.4rem;
     font: inherit;
-    font-size: 0.64rem;
+    font-size: 0.6rem;
     font-weight: 600;
     cursor: pointer;
   }
@@ -44,8 +47,8 @@
   }
 
   .acrme-layout__trigger svg {
-    width: 1rem;
-    height: 1rem;
+    width: 0.85rem;
+    height: 0.85rem;
     fill: none;
     stroke: currentColor;
     stroke-linecap: round;
@@ -58,8 +61,8 @@
   }
 
   .acrme-layout__trigger-chevron {
-    width: 0.7rem !important;
-    height: 0.7rem !important;
+    width: 0.6rem !important;
+    height: 0.6rem !important;
     transition: transform var(--acrme-layout-motion);
   }
 
@@ -72,7 +75,7 @@
     top: calc(100% + 0.45rem);
     right: 0;
     z-index: 6;
-    width: 15rem;
+    width: 13.5rem;
     padding: 0.55rem;
     color: var(--md-default-fg-color);
     background: var(--md-default-bg-color);
@@ -180,9 +183,13 @@
   }
 
   .acrme-layout__diagram--wide i:last-child,
-  .acrme-layout__diagram--focus i:first-child,
   .acrme-layout__diagram--focus i:last-child {
     visibility: hidden;
+  }
+
+  .acrme-layout__diagram--focus i:first-child,
+  .acrme-layout__diagram--navigation-free i:first-child {
+    transform: scaleX(0.35);
   }
 
   .acrme-layout__divider {
@@ -224,7 +231,19 @@
     transition:
       color 125ms,
       background-color 125ms,
+      opacity 125ms,
       transform var(--acrme-layout-motion);
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .acrme-layout-edge {
+      opacity: 0;
+    }
+
+    .md-sidebar:hover > .acrme-layout-edge,
+    .acrme-layout-edge:focus-visible {
+      opacity: 1;
+    }
   }
 
   .acrme-layout-edge:hover,
@@ -287,10 +306,78 @@
       visibility var(--acrme-layout-motion);
   }
 
+  .md-nav--primary > .md-nav__list > .md-nav__item > .md-nav__link {
+    column-gap: 0.2rem;
+    padding-left: 0.45rem;
+  }
+
+  .acrme-navigation-icon {
+    display: inline-flex;
+    flex: 0 0 0.85rem;
+    width: 0.85rem;
+    height: 0.85rem;
+  }
+
+  .acrme-navigation-icon svg {
+    width: 100%;
+    height: 100%;
+    fill: none;
+    stroke: currentColor;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    stroke-width: 1.8;
+  }
+
   html[data-acrme-navigation="hidden"] .md-sidebar--primary {
-    width: 0;
+    width: 2.8rem;
     padding-right: 0;
     padding-left: 0;
+  }
+
+  html[data-acrme-navigation="hidden"] .acrme-navigation-rail {
+    position: absolute;
+    inset: 0 0 auto;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.3rem;
+    max-height: calc(100vh - 5rem);
+    padding: 2.5rem 0 0.5rem;
+    overflow-y: auto;
+  }
+
+  .acrme-navigation-rail__item {
+    display: grid;
+    flex: 0 0 2rem;
+    width: 2rem;
+    padding: 0.4rem;
+    place-items: center;
+    color: var(--md-default-fg-color--light);
+    background: transparent;
+    border: 0;
+    border-radius: 0.4rem;
+    cursor: pointer;
+  }
+
+  .acrme-navigation-rail__item:hover,
+  .acrme-navigation-rail__item:focus-visible,
+  .acrme-navigation-rail__item[aria-current] {
+    color: var(--md-accent-fg-color);
+    background: var(--md-default-fg-color--lightest);
+  }
+
+  .acrme-navigation-rail__item:focus-visible {
+    outline: 0.1rem solid var(--md-accent-fg-color);
+  }
+
+  .acrme-navigation-rail__item svg {
+    width: 100%;
+    height: 100%;
+    fill: none;
+    stroke: currentColor;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    stroke-width: 1.8;
   }
 
   html[data-acrme-toc="hidden"] .md-sidebar--secondary {
@@ -331,7 +418,8 @@
 
 @media print {
   .acrme-layout,
-  .acrme-layout-edge {
+  .acrme-layout-edge,
+  .acrme-navigation-rail {
     display: none !important;
   }
 }
