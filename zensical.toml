@@ -9,6 +9,8 @@ repo_name = "azure-capacity-quota-management-engine"
 docs_dir = ".docs-build"
 site_dir = "site"
 dev_addr = "127.0.0.1:8000"
+extra_css = ["docs/assets/stylesheets/collapsible-layout.css"]
+extra_javascript = ["docs/assets/javascripts/collapsible-layout.js"]
 nav = [
   { Home = "index.md" },
   { "Architecture" = "docs/architecture/azure_crg_phase2_architecture.md" },
@@ -44,7 +46,6 @@ nav = [
 
 [project.theme]
 features = [
-  "navigation.sections",
   "navigation.top",
   "navigation.footer",
   "search.highlight",

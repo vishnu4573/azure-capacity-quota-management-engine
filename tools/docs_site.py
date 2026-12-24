@@ -44,6 +44,9 @@ EXIT_ZENSICAL: Final = 3
 # order aligned with ``nav`` in zensical.toml. Never list credentials, deployment YAML,
 # raw inventory data (cost-model/data/) or contributor-only pages here.
 SOURCES: Final[tuple[str, ...]] = (
+    # Site-wide collapsible layout
+    "docs/assets/stylesheets/collapsible-layout.css",
+    "docs/assets/javascripts/collapsible-layout.js",
     # Architecture
     "docs/architecture/azure_crg_phase2_architecture.md",
     "docs/architecture/azure_crg_phase2_architecture.pdf",

@@ -33,6 +33,19 @@ def test_nav_matches_sources() -> None:
     assert nav == pages
 
 
+def test_collapsible_layout_is_standard_and_assets_are_staged() -> None:
+    cfg = tomllib.loads((docs_site.REPO_ROOT / "zensical.toml").read_text(encoding="utf-8"))
+    project = cfg["project"]
+    stylesheet = "docs/assets/stylesheets/collapsible-layout.css"
+    script = "docs/assets/javascripts/collapsible-layout.js"
+
+    assert stylesheet in project["extra_css"]
+    assert script in project["extra_javascript"]
+    assert stylesheet in docs_site.SOURCES
+    assert script in docs_site.SOURCES
+    assert "navigation.sections" not in project["theme"]["features"]
+
+
 def test_no_contributor_or_sensitive_files_staged() -> None:
     for src in docs_site.SOURCES:
         assert not src.startswith("cost-model/data/")
